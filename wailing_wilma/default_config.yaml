@@ -1,11 +1,11 @@
 module: skills.wailing_wilma.main
 name: WailingWilma
 api_version: 3
-version: 0.1.81
+version: 0.1.173
 display_name: Wailing Wilma
 author: Star Citizen Computer project
 description:
-  en: Check status and start, stop, or mute optional visual Star Citizen ship warnings for shields, components, power, and engineering.
+  en: Get Star Citizen warnings, a landing check or a short flight report. Ask what you missed in the game log. Screen monitoring is optional.
 tags:
 - Game
 - Star Citizen
@@ -13,11 +13,18 @@ tags:
 discovery_keywords:
 - Star Citizen ship warnings
 - Wailing Wilma status
+- Wilma sitrep
+- Wilma landing check
+- Wilma instrument check
+- Wilma what did I miss
+- Wilma data check
+- ship situation report
 - start visual warnings
 - stop visual warnings
 - mute or unmute warnings
 - report a wrong or late Wilma warning
 - report a warning Wilma missed
+- explain a Star Citizen warning or display label
 - shield charge warning
 - power loss warning
 - engineering console
@@ -119,6 +126,12 @@ custom_properties:
   property_type: boolean
   value: true
   required: false
+- id: direct_sitrep
+  name: Speak quick reports directly
+  hint: Read a standalone sitrep, landing check, flight report or log recap without a second model response. Turn off for translation or character dialogue.
+  property_type: boolean
+  value: true
+  required: false
 - id: start_enabled
   name: Start Wailing Wilma automatically
   hint: Enable passive visual warnings when this skill is prepared.
@@ -126,11 +139,18 @@ custom_properties:
   value: false
   required: false
 - id: sample_interval_seconds
-  name: Minimum time between visual check starts (seconds)
+  name: Standard time between visual check starts (seconds)
   hint: One check runs at a time. A slow result may already use this interval.
     Missing sources and reader errors wait before trying again.
   property_type: number
   value: 1
+  required: false
+- id: faster_warning_confirmation
+  name: Check new warnings sooner
+  hint: With two readings required, the first sign of a new or worsening warning can trigger one sooner check.
+    Ordinary monitoring keeps the interval above. Follow-up checks start at least half a second apart.
+  property_type: boolean
+  value: false
   required: false
 - id: maximum_reading_age_seconds
   name: Maximum reading age (seconds)
@@ -157,6 +177,13 @@ custom_properties:
   hint: Number of distinct fresh captures required by the warning policy. Leave at 2 unless a replay comparison supports a different number.
   property_type: number
   value: 2
+  required: false
+- id: verify_cockpit_warnings
+  name: Verify cockpit torque and smoke before speaking
+  hint: With a local vision model, check both the whole view and the warning text from the same capture before speaking.
+    This can add time to the warning. Other warnings still use their usual checks.
+  property_type: boolean
+  value: false
   required: false
 - id: shields_low_percent
   name: Shield charge low threshold (%)
@@ -249,6 +276,18 @@ custom_properties:
   property_type: boolean
   value: true
   required: false
+- id: warn_life_support_demand
+  name: Life support demand warnings
+  hint: Warn when the engineering overview LIFE SUPPORT gauge reads above 100%. Off by default.
+  property_type: boolean
+  value: false
+  required: false
+- id: warn_life_support_system
+  name: Life support offline warning
+  hint: Warn when the ship's engineering overview shows LIFE SUPPORT OFFLINE.
+  property_type: boolean
+  value: true
+  required: false
 - id: warn_power
   name: Power loss warnings
   hint: Enable this warning category. Saved by Wingman; does not change ship controls.
@@ -268,8 +307,8 @@ custom_properties:
   value: true
   required: false
 - id: warn_environment
-  name: Environment warnings
-  hint: Enable this warning category. Saved by Wingman; does not change ship controls.
+  name: Cockpit atmospheric pressure warnings
+  hint: Speak when Wilma confirms the complete atmospheric pressure warning on your cockpit HUD.
   property_type: boolean
   value: true
   required: false
@@ -316,8 +355,14 @@ custom_properties:
   value: false
   required: false
 - id: warn_incapacitation
-  name: Incapacitation warnings on foot
+  name: Incapacitation warnings
   hint: Announce the exact You Are Incapacitated message on your own HUD. Off by default.
+  property_type: boolean
+  value: false
+  required: false
+- id: warn_thermal_exposure
+  name: Heat and cold exposure warnings on foot
+  hint: Announce the start of heat or cold exposure and when it causes damage, using the warning text on your own HUD. Requires a reader that can transcribe these warnings. Off by default.
   property_type: boolean
   value: false
   required: false

@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "pack_id": "generic-flight",
+  "scope": {
+    "screen_kind": "cockpit"
+  },
+  "game_build": {
+    "min": "unknown",
+    "observed_on": "unknown"
+  },
+  "entries": [
+    {
+      "kind": "task",
+      "task_id": "quantum_travel",
+      "steps": [
+        {
+          "text": "Open mobiGlas Maps, choose the destination and set a route.",
+          "action_ids": []
+        },
+        {
+          "text": "Check the route panel for the planned jumps and the estimated quantum fuel.",
+          "action_ids": []
+        },
+        {
+          "text": "Select the navigation master mode and its quantum operating mode.",
+          "action_ids": []
+        },
+        {
+          "text": "Align the ship with the destination marker.",
+          "action_ids": []
+        },
+        {
+          "text": "Let the drive finish calibrating, then engage.",
+          "action_ids": [],
+          "done_cue": "unknown"
+        }
+      ],
+      "prerequisites": [
+        "Fuel and access at the destination need fresh evidence for an actual route."
+      ],
+      "source_ids": [
+        "rsi-quantum-travel"
+      ]
+    },
+    {
+      "kind": "task",
+      "task_id": "landing_request",
+      "steps": [
+        {
+          "text": "When in range of the port, hail its Landing Services from the ship's Communications MFD or mobiGlas Comms.",
+          "action_ids": [
+            "spaceship_movement/v_atc_request"
+          ]
+        },
+        {
+          "text": "Wait for clearance and follow the marker to the assigned pad, hangar or docking port.",
+          "action_ids": [],
+          "done_cue": "ATC assigns a destination and the landing marker appears."
+        }
+      ],
+      "prerequisites": [
+        "The destination offers Landing Services."
+      ],
+      "source_ids": [
+        "rsi-landing"
+      ]
+    },
+    {
+      "kind": "task",
+      "task_id": "power_on",
+      "steps": [
+        {
+          "text": "Use your configured main-power toggle once when the ship is parked and main power is off.",
+          "action_ids": [
+            "spaceship_power/v_power_toggle"
+          ]
+        },
+        {
+          "text": "Check that the cockpit has power. For the full startup sequence, use Flight Ready.",
+          "action_ids": []
+        }
+      ],
+      "prerequisites": [
+        "Confirm the current power state before using the toggle."
+      ],
+      "source_ids": [
+        "rsi-getting-started",
+        "wingman-controls-template"
+      ]
+    },
+    {
+      "kind": "task",
+      "task_id": "flight_ready",
+      "steps": [
+        {
+          "text": "Sit in the pilot seat and select Flight Ready from the cockpit interaction options.",
+          "action_ids": [
+            "spaceship_general/v_flightready"
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Use the pilot seat."
+      ],
+      "source_ids": [
+        "rsi-getting-started",
+        "wingman-controls-template"
+      ]
+    },
+    {
+      "kind": "task",
+      "task_id": "exit_seat",
+      "steps": [
+        {
+          "text": "Once safely parked, use your configured Exit Seat control and wait until you are standing.",
+          "action_ids": [
+            "default/pl_exit"
+          ]
+        }
+      ],
+      "prerequisites": [
+        "Bring the ship to a safe stop before leaving the pilot seat."
+      ],
+      "source_ids": [
+        "rsi-landing",
+        "rsi-controls"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "WARNING: MAJOR TORQUE IMBALANCE",
+      "meaning": "A cockpit HUD warning line about torque imbalance. The line itself names no failed part.",
+      "severity": "warning",
+      "what_to_do": "unknown",
+      "related_warning_category": "unknown",
+      "source_ids": [
+        "footage-cockpit-46"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "WARNING: SMOKE DETECTED IN <room>",
+      "meaning": "A cockpit HUD warning line that smoke was detected; it names the room, for example Engineering.",
+      "severity": "warning",
+      "what_to_do": "unknown",
+      "related_warning_category": "unknown",
+      "source_ids": [
+        "footage-cockpit-46"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "WARNING: SHIELDS CRITICAL",
+      "meaning": "A cockpit HUD warning line that shields are critical. It gives no percentage or facing.",
+      "severity": "warning",
+      "what_to_do": "unknown",
+      "related_warning_category": "unknown",
+      "source_ids": [
+        "footage-cockpit-46"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "ALERT: SHIELDS DOWN",
+      "meaning": "Your cockpit HUD reports that your shields are down. The alert gives no percentage or facing.",
+      "severity": "warning",
+      "what_to_do": "unknown",
+      "related_warning_category": "shields",
+      "source_ids": [
+        "footage-taurus-shields"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "H-FUEL",
+      "meaning": "The hydrogen fuel gauge, with a white percentage beside a blue label in the reviewed frame. Seen on an Ares Inferno HUD; placement, colour and visibility can vary.",
+      "severity": "info",
+      "what_to_do": "unknown",
+      "related_warning_category": "unknown",
+      "source_ids": [
+        "qual-ares-fuel"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "Q-FUEL",
+      "meaning": "The quantum fuel gauge, with a white percentage beside a blue label in the reviewed frame. Seen on an Ares Inferno HUD; placement, colour and visibility can vary.",
+      "severity": "info",
+      "what_to_do": "unknown",
+      "related_warning_category": "unknown",
+      "source_ids": [
+        "qual-ares-fuel"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "rsi-getting-started",
+      "title": "RSI support: Getting Started in the 'Verse",
+      "url": "https://support.robertsspaceindustries.com/hc/en-us/articles/360025028633-Getting-Started-in-the-Verse",
+      "licence": "RSI support page, linked with our own summary",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "rsi-landing",
+      "title": "RSI support: How to Land Your Ship",
+      "url": "https://support.robertsspaceindustries.com/hc/en-us/articles/360020925254-How-to-Land-Your-Ship",
+      "licence": "RSI support page, linked with our own summary",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "rsi-controls",
+      "title": "RSI support: Set up keybindings for your peripherals",
+      "url": "https://support.robertsspaceindustries.com/hc/en-us/articles/360000134267-Set-up-keybindings-for-your-peripherals",
+      "licence": "RSI support page, linked with our own summary",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "wingman-controls-template",
+      "title": "Wingman Star Citizen template: distinct Flight Ready and power actions",
+      "url": "https://github.com/ShipBit/wingman-ai/blob/6a1f33b00d2e7600f2a09843e2d6bc241d3bc6b0/templates/configs/Star%20Citizen/Computer.template.yaml",
+      "licence": "Wingman AI GPL-3.0 source reference, linked",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "rsi-quantum-travel",
+      "title": "RSI support: How to Quantum Travel",
+      "url": "https://support.robertsspaceindustries.com/hc/en-us/articles/360019449994-How-to-Quantum-Travel",
+      "licence": "RSI support page; linked, not bundled; summarised in our own words",
+      "retrieved": "unknown"
+    },
+    {
+      "id": "footage-cockpit-46",
+      "title": "Creator-labelled Alpha 4.6 cockpit recording at 0:23",
+      "url": "https://www.youtube.com/watch?v=RY-lUTnX_pM&t=23s",
+      "licence": "Third-party video; linked, not bundled; observation in our own words",
+      "retrieved": "unknown"
+    },
+    {
+      "id": "footage-taurus-shields",
+      "title": "Thrusters & Dust: Taurus cockpit warning at 18:00",
+      "url": "https://www.youtube.com/watch?v=SIt4p6jTxXo&t=1080s",
+      "licence": "Third-party video; linked, not bundled; observation in our own words",
+      "retrieved": "2026-11-29"
+    },
+    {
+      "id": "qual-ares-fuel",
+      "title": "Ares Inferno Review | Star Citizen 4.10 4K Gameplay",
+      "url": "https://www.youtube.com/watch?v=gIcepkB9CFk",
+      "licence": "Creator recording. Visible labels only.",
+      "retrieved": "2026-11-19"
+    }
+  ],
+  "reviewed": {
+    "by": "Wailing Wilma contributors",
+    "date": "2026-11-27"
+  }
+}

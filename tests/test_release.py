@@ -1,0 +1,123 @@
+"""Exercise the public ZIP in isolation. No game, credentials or reader needed."""
+
+import hashlib
+import importlib
+import json
+import runpy
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import build
+import sync_skill
+
+
+def _decorator(**kwargs):
+    return lambda function: function
+
+
+class ReleaseTest(unittest.TestCase):
+    def test_clean_install(self):
+        with tempfile.TemporaryDirectory() as staging:
+            staging = Path(staging)
+            first = build.build(staging / "first")
+            second = build.build(staging / "second")
+            self.assertEqual(first["sha256"], second["sha256"])
+            namespace = "wailing_wilma_skill_v" + build.release_version().replace(".", "_")
+            with zipfile.ZipFile(first["archive"]) as archive:
+                manifest = json.loads(archive.read("wailing_wilma/manifest.json"))
+                self.assertIs(manifest["game_input"], False)
+                self.assertEqual(manifest["version"], build.release_version())
+                expected = {*build.SKILL_FILES, *build.DOCUMENTATION}
+                expected.update(f"dependencies/{namespace}/{name}" for name in build.DEPENDENCY_FILES)
+                self.assertEqual(set(manifest["files"]), expected)
+                self.assertCountEqual(
+                    archive.namelist(),
+                    ["wailing_wilma/" + name for name in expected | {"manifest.json"}],
+                )
+                for name, digest in manifest["files"].items():
+                    data = archive.read("wailing_wilma/" + name)
+                    self.assertEqual(hashlib.sha256(data).hexdigest(), digest, name)
+                archive.extractall(staging)
+
+            root = staging / "wailing_wilma"
+            # Supply only the v3 loader interfaces needed at import time.
+            facades = {
+                "api.enums": SimpleNamespace(SpeechPriority=SimpleNamespace(BACKGROUND=1)),
+                "services.image_generation": SimpleNamespace(vision_base64=None),
+                "skills.skill_base": SimpleNamespace(
+                    Skill=object, tool=_decorator, command_action=_decorator,
+                ),
+            }
+            with patch.dict(sys.modules, facades), patch.object(
+                sys, "path", [str(root / "dependencies"), *sys.path]
+            ):
+                skill = runpy.run_path(str(root / "main.py"))["WailingWilma"]
+                self.assertEqual(skill.__module__, namespace + ".skill")
+                help_packs = importlib.import_module(namespace + ".help_packs")
+                self.assertTrue(help_packs.load_intents())
+                packs = help_packs.load_packs(game_build="5.0.0").packs
+                self.assertEqual(len(packs), 3)
+                for pack in packs:
+                    self.assertTrue(all(
+                        source["url"].startswith("https://") for source in pack.sources.values()
+                    ))
+                    for entry in pack.entries:
+                        self.assertTrue(entry["source_ids"])
+                        self.assertTrue(set(entry["source_ids"]).issubset(pack.sources))
+
+                instruments = importlib.import_module(namespace + ".instruments")
+                window = SimpleNamespace(image_path=r"D:\Games\PTU\Bin64\StarCitizen.exe")
+                self.assertEqual(instruments.game_branch(window), "PTU")
+                wrong = SimpleNamespace(state=lambda branch: {"environment": "LIVE"})
+                self.assertIsNone(instruments.log_state(wrong, window))
+                unknown = SimpleNamespace(image_path=r"D:\Games\PREVIEW\Bin64\StarCitizen.exe")
+                self.assertIsNone(instruments.log_state(wrong, unknown))
+                gauges = {"altitude_sent": True, "altitude": 500,
+                          "radar_altitude": 105, "vertical_speed": -4}
+                state = {
+                    "vehicle": {"type": "spaceship", "landed": False, "gear": "deployed",
+                                "instruments": gauges},
+                    "derived": {"in_jump": False, "in_planet_frame": True, "radar_valid": True},
+                }
+                calls = instruments.LandingCallouts(state, 1)
+                gauges["radar_altitude"] = 99
+                self.assertEqual(calls.observe(state, 1.2), "100 meters.")
+                self.assertIsNone(calls.observe(state, 1.4))
+                state["vehicle"]["landed"] = True
+                gauges["radar_altitude"] = 3.5
+                self.assertIsNone(calls.observe(state, 1.6))
+                self.assertEqual(instruments.flight_report("landing", state), "Landed. Gear deployed.")
+
+    def test_reader_keeps_its_own_release_contract(self):
+        with tempfile.TemporaryDirectory() as staging:
+            result = build.build_reader(Path(staging) / "reader")
+            with zipfile.ZipFile(result["archive"]) as archive:
+                for name in ("policy.py", "prompt.py"):
+                    relative = "integrations/wingman_wilma/" + name
+                    original = (build.ROOT / "terminal_reader" / relative).read_bytes()
+                    self.assertEqual(
+                        archive.read("wilma-terminal-ocr/" + relative),
+                        original.replace(b"\r\n", b"\n"),
+                    )
+
+    def test_export_refuses_private_imports_and_nonpublic_citations(self):
+        with self.assertRaisesRegex(ValueError, "Review new import"):
+            sync_skill.check_module("from companion.executor import send", "skill.py")
+        with self.assertRaisesRegex(ValueError, "Review relative import"):
+            sync_skill.check_module("from ..other_app import send", "skill.py")
+        pack = {
+            "reviewed": {"by": "Reviewer"},
+            "sources": [{"id": "local", "url": "file:///review.txt"}],
+            "entries": [{"source_ids": ["local"]}],
+        }
+        with self.assertRaisesRegex(ValueError, "Review the help source"):
+            sync_skill.public_help("pack.json", json.dumps(pack))
+
+
+if __name__ == "__main__":
+    unittest.main()
