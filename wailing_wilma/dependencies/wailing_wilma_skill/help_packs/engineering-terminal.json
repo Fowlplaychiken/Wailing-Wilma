@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "pack_id": "engineering-terminal",
+  "scope": {
+    "screen_kind": "mfd_page"
+  },
+  "game_build": {
+    "min": "unknown",
+    "observed_on": "unknown"
+  },
+  "entries": [
+    {
+      "kind": "symbol",
+      "label": "ARMOR",
+      "meaning": "Armor is your ship's protective layer. The engineering display tracks hull integrity separately.",
+      "severity": "info",
+      "what_to_do": "Read the labeled armor gauge on the ship overview.",
+      "related_warning_category": "armor",
+      "source_ids": [
+        "rsi-armor-ptu",
+        "guardian-overview"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "HULL",
+      "meaning": "Hull is your ship's structural integrity. Its percentage is separate from armor.",
+      "severity": "info",
+      "what_to_do": "Read the labeled hull gauge on the ship overview.",
+      "related_warning_category": "hull",
+      "source_ids": [
+        "guardian-overview"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "POWER PLANT FAILURE",
+      "meaning": "The engineering panel reports a failed power plant. The banner identifies the component that supplies ship power.",
+      "severity": "critical",
+      "what_to_do": "Check the failed component on the ship's engineering panel.",
+      "related_warning_category": "components",
+      "source_ids": [
+        "asgard-terminal",
+        "rsi-components"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "COOLER FAILURE",
+      "meaning": "The engineering panel reports a failed cooling component.",
+      "severity": "warning",
+      "what_to_do": "Check the failed cooler on the ship's engineering panel.",
+      "related_warning_category": "components",
+      "source_ids": [
+        "cooler-terminal",
+        "rsi-components"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "REACTOR CRITICAL: EXPLOSION IMMINENT",
+      "meaning": "The engineering panel reports a critical reactor and warns of an imminent explosion.",
+      "severity": "critical",
+      "what_to_do": "Check the displayed countdown if it is visible.",
+      "related_warning_category": "components",
+      "source_ids": [
+        "reactor-terminal"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "FIRE DETECTED",
+      "meaning": "The engineering overview reports a fire aboard. This banner gives the shipwide alert. Check the engineering map to locate the fire.",
+      "severity": "critical",
+      "what_to_do": "Look for the affected area on the engineering map.",
+      "related_warning_category": "fire",
+      "source_ids": [
+        "idris-fire-overview",
+        "rsi-engineering-fire"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "label": "LIFE SUPPORT OFFLINE",
+      "meaning": "The engineering overview reports that the shipwide life support system is offline. Check the affected room or your suit for its own reading.",
+      "severity": "critical",
+      "what_to_do": "Check the room atmosphere and life support system separately.",
+      "related_warning_category": "life_support_system",
+      "source_ids": [
+        "dtox-life-support-overview"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "rsi-armor-ptu",
+      "title": "Alpha 5.0 PTU engineering MFD, build 13260598",
+      "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes-5",
+      "licence": "Publisher-owned. Facts paraphrased.",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "id": "guardian-overview",
+      "title": "Guardian MX engineering overview at 4:39",
+      "url": "https://www.youtube.com/watch?v=vSpJ9tQPA20&t=279s",
+      "licence": "Creator recording. Visible labels only.",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "id": "asgard-terminal",
+      "title": "Asgard engineering terminal at 4:17",
+      "url": "https://www.youtube.com/watch?v=bvvPkQQgfk0&t=257s",
+      "licence": "Creator recording. Visible label only.",
+      "retrieved": "2026-11-28"
+    },
+    {
+      "id": "cooler-terminal",
+      "title": "Engineering cooling warning at 0:19",
+      "url": "https://www.youtube.com/watch?v=zWrPIShUnaI&t=19s",
+      "licence": "Creator recording. Visible label only.",
+      "retrieved": "2026-11-28"
+    },
+    {
+      "id": "reactor-terminal",
+      "title": "Independent reactor warning recording",
+      "url": "https://www.reddit.com/r/starcitizen/comments/1tfcke9/",
+      "licence": "Creator recording. Visible label only.",
+      "retrieved": "2026-11-28"
+    },
+    {
+      "id": "idris-fire-overview",
+      "title": "Idris fire warning on the engineering overview at 5:36",
+      "url": "https://www.youtube.com/watch?v=4hQEdeLKxkw&t=336s",
+      "licence": "Creator recording. Visible label only.",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "dtox-life-support-overview",
+      "title": "DTOX Alpha 4.10.2 engineering overview at 40:04",
+      "url": "https://www.youtube.com/watch?v=a0Wg_ScA_nM&t=2404s",
+      "licence": "Creator recording. Visible label only.",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "rsi-engineering-fire",
+      "title": "RSI: Engineering Talkin' with Thorsten",
+      "url": "https://robertsspaceindustries.com/en/comm-link/transmission/20937-Inside-Star-Citizen",
+      "licence": "Publisher-owned. Facts paraphrased.",
+      "retrieved": "2026-11-28"
+    },
+    {
+      "id": "rsi-components",
+      "title": "RSI: Ship Components Systems",
+      "url": "https://robertsspaceindustries.com/en/comm-link/engineering/12936-Engineering-Ship-Components-Systems",
+      "licence": "Publisher-owned. Facts paraphrased.",
+      "retrieved": "2026-11-28"
+    }
+  ],
+  "reviewed": {
+    "by": "Wailing Wilma contributors",
+    "date": "2026-12-15"
+  }
+}

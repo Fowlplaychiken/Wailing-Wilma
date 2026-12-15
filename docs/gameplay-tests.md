@@ -1,5 +1,24 @@
 # Gameplay tests
 
+## Radar height during landing
+
+In two recorded approaches Wilma detected all five descending thresholds on
+each approach. It stayed quiet during a recorded takeoff and a crew seat
+change. The four clips came from **one LIVE 4.10 session**. Detection lag was
+0–177 ms across five polling offsets. These are repeat measurements on the
+same clips. In a separate playback test, the installed skill offered all ten
+calls to an idle voice channel. With 1.5 seconds of simulated speech per call,
+it offered eight and dropped two to avoid reading old heights.
+
+We replayed [Starglance’s scrubbed recordings](https://github.com/bradqui/starglance/tree/0cd85d85f5fd67e928d5a0480b1b06411376e0f1/fixtures)
+through Wingman’s normalizer, omitting its nonnumeric redaction of account
+balance. We checked the results against the raw radar and descent fields.
+The [public 5.0 PTU sample](https://github.com/Sokren/sc-telemetry-deck/blob/a0429bcd10eafe1ed4aebe6540a22285d9d59ec9/docs/captures/2026-11-21-prospector-5.0-ptu.json)
+was parked. Wilma reported landed and withheld its invalid altitude.
+A live 5.0 approach and audible timing are still unverified.
+
+## Screen reading
+
 On the personal HUD, Haiku and local Qwen read all three clear suit percentages. Qwen also mistook four pill readings for suit readings. Other recent trials cover the player’s incapacitation warning, a medic treating someone else and a ship’s room console. [Suit gauge comparison](suit-gauge.md) · [Suit warnings](medical-breadth.md) · [Engineering room readings](reclaimer-room.md)
 
 These runs used real gameplay at normal speed. The tests used 2560 × 1440 unless a result specifies another resolution. Reviewers checked the visible HUD before comparing model replies. The deadline was three seconds per frame unless stated otherwise.

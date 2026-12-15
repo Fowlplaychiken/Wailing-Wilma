@@ -5,7 +5,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from .policy import DEFAULT_CONFIRMATIONS, MAX_CONFIRMATIONS, WilmaPolicy
+from .policy import DEFAULT_CONFIRMATIONS, MAX_CONFIRMATIONS, PERSONAL_STATUS_CATEGORIES, WilmaPolicy
 from .reader import ReaderSettings
 
 CONFIRMATIONS_PROPERTY = "warning_confirmation_frames"
@@ -18,7 +18,9 @@ OTHER_CATEGORIES = {"power": "Power loss", "heat": "Overheating", "fire": "Fire"
                     "environment": "Environment", "emp": "Explicit EMP",
                     "hydration": "Hydration", "nutrition": "Nutrition",
                     "blood_loss": "Blood loss", "pressure": "High pressure",
-                    "incapacitation": "Incapacitation"}
+                    "incapacitation": "Incapacitation", "thermal_exposure": "Thermal exposure",
+                    "life_support_demand": "Life support demand",
+                    "life_support_system": "Life support offline"}
 
 
 @dataclass(frozen=True)
@@ -29,7 +31,9 @@ class Preferences:
     category_thresholds: dict[str, tuple[float, float]]
     muted_categories: frozenset[str]
     personal_status_categories: frozenset[str] = frozenset()
+    life_support_demand_enabled: bool = False
     confirmations: int = DEFAULT_CONFIRMATIONS
+    faster_confirmation: bool = False
     image_detail: str = "stock"
     reader: ReaderSettings = ReaderSettings()
     reader_secret: str = ""
@@ -41,6 +45,7 @@ class Preferences:
             repeat_cooldown_ms=self.cooldown_ms,
             category_thresholds=self.category_thresholds,
             personal_status_categories=self.personal_status_categories,
+            life_support_demand_enabled=self.life_support_demand_enabled,
             muted_categories=self.muted_categories,
         )
 
@@ -97,6 +102,7 @@ def read_preferences(get: Callable[[str], object]) -> Preferences:
 
     critical = number("critical_percent", 5, maximum=100)
     thresholds, muted, personal_status = {}, set(), set()
+    life_support_demand_enabled = False
     for category in PERCENT_CATEGORIES:
         low = number(f"{category}_low_percent", 20, minimum=critical, maximum=100)
         thresholds[category] = (low, critical)
@@ -104,7 +110,9 @@ def read_preferences(get: Callable[[str], object]) -> Preferences:
         enabled = get(f"warn_{category}")
         if enabled is not None and type(enabled) is not bool:
             raise ValueError(f"Invalid Wailing Wilma setting: warn_{category}")
-        if category in {"hydration", "nutrition", "blood_loss", "pressure", "incapacitation"}:
+        if category == "life_support_demand":
+            life_support_demand_enabled = enabled is True
+        elif category in PERSONAL_STATUS_CATEGORIES:
             if enabled is True:
                 personal_status.add(category)
             # Keep this opt-in outside the legacy muted set. A missing property
@@ -127,13 +135,18 @@ def read_preferences(get: Callable[[str], object]) -> Preferences:
                            minimum=1, maximum=MAX_CONFIRMATIONS)
     if not confirmations.is_integer():
         raise ValueError(f"Invalid Wailing Wilma setting: {CONFIRMATIONS_PROPERTY}")
+    faster_confirmation = get("faster_warning_confirmation")
+    if faster_confirmation is not None and type(faster_confirmation) is not bool:
+        raise ValueError("Invalid Wailing Wilma setting: faster_warning_confirmation")
     return Preferences(
         interval_seconds=number("sample_interval_seconds", 1, positive=True),
         freshness_ms=milliseconds("maximum_reading_age_seconds", 3, positive=True),
         cooldown_ms=milliseconds("repeat_cooldown_seconds", 60),
         category_thresholds=thresholds, muted_categories=frozenset(muted),
         personal_status_categories=frozenset(personal_status),
+        life_support_demand_enabled=life_support_demand_enabled,
         confirmations=int(confirmations),
+        faster_confirmation=faster_confirmation is True,
         image_detail="high" if high_detail is True else "stock",
         reader=reader, reader_secret=secret,
     )
