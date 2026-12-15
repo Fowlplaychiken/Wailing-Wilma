@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "pack_id": "personal-hud",
+  "scope": {
+    "screen_kind": "helmet_hud"
+  },
+  "game_build": {
+    "min": "unknown",
+    "observed_on": "unknown"
+  },
+  "entries": [
+    {
+      "kind": "symbol",
+      "label": "YOU ARE INCAPACITATED",
+      "meaning": "You're down and need medical assistance to get back up.",
+      "severity": "critical",
+      "what_to_do": "Ask for medical help or use the rescue-beacon option on your HUD.",
+      "related_warning_category": "incapacitation",
+      "source_ids": [
+        "rsi-medical-treatment",
+        "seismic-data-gameplay"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "rsi-medical-treatment",
+      "title": "RSI: Healing and Medical Treatment",
+      "url": "https://support.robertsspaceindustries.com/hc/en-us/articles/4409996816535-Healing-and-Medical-Treatment",
+      "licence": "Publisher-owned. Facts paraphrased.",
+      "retrieved": "2026-11-27"
+    },
+    {
+      "id": "seismic-data-gameplay",
+      "title": "Seismic Data gameplay, warning onset at 28:53",
+      "url": "https://www.youtube.com/watch?v=prbwG5SAzg8&t=1732s",
+      "licence": "Creator recording. Visible label only; no footage included.",
+      "retrieved": "2026-11-22"
+    }
+  ],
+  "reviewed": {
+    "by": "Wailing Wilma contributors",
+    "date": "2026-11-27"
+  }
+}

@@ -15,9 +15,11 @@ SKILL_FILES = ("__init__.py", "main.py", "default_config.yaml", "logo.png")
 DEPENDENCY_FILES = (
     "__init__.py", "skill.py", "foreground.py", "image_encoding.py",
     "policy.py", "preferences.py", "reader.py", "feedback.py", "prompt.py",
+    "instruments.py", "help.py", "help_packs.py", "help_intents.json",
+    "help_packs/engineering-terminal.json", "help_packs/generic-flight.json",
+    "help_packs/personal-hud.json",
 )
-DOCUMENTATION = ("README.md", "LICENSE", "NOTICE.md", "docs/wilma-warning-flow.svg",
-                 "docs/gameplay-tests.md", "docs/wilma-component-transfer.png", "docs/inkling-mini-cockpit.svg")
+DOCUMENTATION = ("README.md", "LICENSE", "NOTICE.md", "docs/wilma-warning-flow.svg")
 
 
 def release_version() -> str:
@@ -61,10 +63,10 @@ def build_reader(destination: Path) -> dict:
         "adapters/runtime_updates/__init__.py",
         "adapters/runtime_updates/file_reads.py", "integrations/__init__.py",
         "integrations/wingman_wilma/__init__.py", "integrations/wingman_wilma/terminal_panel.py",
+        # The optional reader has its own release cycle and parsing contract.
+        "integrations/wingman_wilma/policy.py", "integrations/wingman_wilma/prompt.py",
     )
     files = {name: (root / name).read_bytes() for name in names}
-    for name in ("policy.py", "prompt.py"):
-        files["integrations/wingman_wilma/" + name] = (SKILL / DEPENDENCIES / name).read_bytes()
     files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     files = {name: data.replace(b"\r\n", b"\n") for name, data in files.items()}
     return write_archive(destination, "wilma-terminal-ocr", READER_VERSION, files, zipfile.ZIP_DEFLATED)
