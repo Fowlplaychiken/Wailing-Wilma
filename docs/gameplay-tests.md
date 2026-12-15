@@ -15,6 +15,11 @@ through Wingman’s normalizer, omitting its nonnumeric redaction of account
 balance. We checked the results against the raw radar and descent fields.
 The [public 5.0 PTU sample](https://github.com/Sokren/sc-telemetry-deck/blob/a0429bcd10eafe1ed4aebe6540a22285d9d59ec9/docs/captures/2026-11-21-prospector-5.0-ptu.json)
 was parked. Wilma reported landed and withheld its invalid altitude.
+An additional normal-speed replay used Wingman 3.2.16’s installed polling
+code with the recorded feed and simulated audio. Wilma 0.1.174 stopped
+the polling task at touchdown on both approaches. An idle channel received
+all five heights on one approach. Simulated speech lasting 1.5 seconds
+left the channel busy for the last height on the other approach.
 A live 5.0 approach and audible timing are still unverified.
 
 ## Screen reading

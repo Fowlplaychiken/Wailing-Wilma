@@ -4,7 +4,7 @@
 
 Get spoken Star Citizen warnings, ask for a quick flight report or catch up on recent events. Wilma runs as a Wingman AI skill on Windows. No tablet, second PC or game modifications required.
 
-**[Download the Windows skill ZIP](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/v0.1.173/wailing_wilma-0.1.173.zip)** · [All releases](https://github.com/Fowlplaychiken/Wailing-Wilma/releases) · [Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.2/reader-breadth.html)
+**[Download the Windows skill ZIP](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/v0.1.174/wailing_wilma-0.1.174.zip)** · [All releases](https://github.com/Fowlplaychiken/Wailing-Wilma/releases) · [Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.2/reader-breadth.html)
 
 ## First flight
 
