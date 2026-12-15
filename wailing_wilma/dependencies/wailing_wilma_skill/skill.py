@@ -1571,8 +1571,12 @@ class WailingWilma(Skill):
                          "owner": asyncio.get_running_loop(),
                          "heights": instruments.LandingCallouts(state, time.monotonic())}
 
-                async def update(delivered):
-                    await self._landing_update(watch, delivered)
+                # Core wraps awaitable callbacks in asyncio.wait_for. On 3.11 a
+                # callback that ends its own subscription can then cancel the
+                # parent just as the child returns and leave the poll running.
+                # Stay in the polling task. Only speech needs a separate task.
+                def update(delivered):
+                    self._landing_update(watch, delivered)
 
                 watch["subscription"] = source.on_state(update, interval=0.2)
                 self._landing = watch
@@ -1585,7 +1589,7 @@ class WailingWilma(Skill):
                 return unavailable
         return "Landing callouts armed. Radar height in meters."
 
-    async def _landing_update(self, watch, delivered):
+    def _landing_update(self, watch, delivered):
         # Core polls serially. A long utterance must not block seat, signal
         # loss or touchdown checks. Consume busy crossings without a queue.
         with self._state_lock:
@@ -1612,7 +1616,6 @@ class WailingWilma(Skill):
             except Exception:
                 self._end_landing()
                 return
-        await asyncio.sleep(0)  # Give the immediate offer one turn, never wait for playback.
 
     async def _speak_height(self, watch, line, sampled):
         try:
