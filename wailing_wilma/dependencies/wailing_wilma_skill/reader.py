@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import binascii
 import json
 import math
 import re
@@ -13,9 +12,15 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 MAX_REQUEST_BYTES = 8_388_608
+OCR_REPLY_BUDGET_HEADER = "x-wingman-ocr-budget-ms"
+OCR_REPLY_DEADLINE_HEADER = "x-wingman-ocr-deadline-ns"
+OCR_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+MAX_OCR_REPLY_BUDGET_MS = 30_000
 MAX_RESPONSE_BYTES = 1_048_576
 DEFAULT_RESPONSE_BYTES = MAX_RESPONSE_BYTES
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+TERMINAL_OCR_MODEL = "wilma-terminal-ocr"
+LOSSLESS_OCR_MODEL = "wilma-terminal-ocr-lossless"
 
 
 class ReaderUnavailable(Exception):
@@ -37,6 +42,10 @@ class ReaderUnavailable(Exception):
         self.provider_code = provider_code
         self.provider_message = provider_message
         self.context_exceeded = context_exceeded
+
+    @property
+    def deadline_exceeded(self):
+        return self.args == ("deadline_exceeded",)
 
     def __str__(self):
         reason = super().__str__()
@@ -114,6 +123,14 @@ class ReaderSettings:
     structured_output: bool = False
     disable_reasoning: bool = False
 
+    @property
+    def terminal_ocr(self) -> bool:
+        return self.provider == "local" and self.model in (TERMINAL_OCR_MODEL, LOSSLESS_OCR_MODEL)
+
+    @property
+    def lossless_ocr(self) -> bool:
+        return self.provider == "local" and self.model == LOSSLESS_OCR_MODEL
+
     def __post_init__(self):
         if type(self.provider) is not str or self.provider not in {
             "wingman",
@@ -173,6 +190,20 @@ class ReaderSettings:
             raise ValueError("invalid local endpoint") from None
 
 
+def decode_image_base64(encoded: str) -> bytes:
+    """Decode canonical standard Base64 without re-encoding the image."""
+    raw = base64.b64decode(encoded, validate=True)
+    remainder = len(raw) % 3
+    if len(encoded) != 4 * ((len(raw) + 2) // 3):
+        raise ValueError("invalid base64 length")
+    # RFC 4648 §3.5. The last symbol has four or two unused bits, all zero.
+    if remainder == 1 and encoded[-3] not in "AQgw":
+        raise ValueError("invalid base64 pad bits")
+    if remainder == 2 and encoded[-2] not in "AEIMQUYcgkosw048":
+        raise ValueError("invalid base64 pad bits")
+    return raw
+
+
 def _image_url(image: str, limit: int) -> str:
     if type(image) is not str:
         raise ReaderUnavailable("invalid_image")
@@ -186,10 +217,10 @@ def _image_url(image: str, limit: int) -> str:
         if image.startswith(prefix):
             data = image[len(prefix) :]
             try:
-                raw = base64.b64decode(data, validate=True)
-            except (ValueError, binascii.Error):
+                raw = decode_image_base64(data)
+            except ValueError:
                 break
-            if raw.startswith(magic) and base64.b64encode(raw).decode("ascii") == data:
+            if raw.startswith(magic):
                 return image
             break
     raise ReaderUnavailable("invalid_image")
@@ -233,6 +264,7 @@ async def read_image(
     deadline_monotonic_seconds=None,
     max_request_bytes=MAX_REQUEST_BYTES,
     max_response_bytes=DEFAULT_RESPONSE_BYTES,
+    max_output_tokens=512,
     diagnostics=None,
 ) -> str:
     """Read one image. HTTP local endpoints may expose images and keys on the LAN."""
@@ -252,6 +284,8 @@ async def read_image(
         ))
         or type(max_request_bytes) is not int
         or max_request_bytes < 1
+        or type(max_output_tokens) is not int
+        or not 1 <= max_output_tokens <= 512
         or type(max_response_bytes) is not int
         or max_response_bytes < 1
     ):
@@ -293,7 +327,7 @@ async def read_image(
     body = {
         "model": settings.model,
         "messages": [{"role": "user", "content": content}],
-        "max_tokens": 512,
+        "max_tokens": max_output_tokens,
         "stream": False,
     }
     if settings.provider in {"local", "ollama", "waterfall"}:
@@ -327,6 +361,16 @@ async def read_image(
     try:
         async with asyncio.timeout_at(deadline):
             async with factory(trust_env=False, follow_redirects=False, timeout=None) as client:
+                if settings.lossless_ocr and deadline_monotonic_seconds is not None:
+                    remaining = deadline - loop.time()
+                    remaining_ms = math.floor(remaining * 1_000)
+                    if remaining_ms < 1:
+                        raise ReaderUnavailable("deadline_exceeded")
+                    headers[OCR_REPLY_BUDGET_HEADER] = str(min(remaining_ms, MAX_OCR_REPLY_BUDGET_MS))
+                    if urlsplit(url).hostname in OCR_LOOPBACK_HOSTS:
+                        headers[OCR_REPLY_DEADLINE_HEADER] = str(
+                            time.monotonic_ns() + math.floor(remaining * 1_000_000_000)
+                        )
                 async with client.stream("POST", url, content=encoded, headers=headers) as response:
                     request_id = _safe_metadata(
                         response.headers.get("x-request-id") or response.headers.get("request-id")

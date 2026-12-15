@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "source": "Wailing Wilma screen help and tutorial questions.",
+  "intents": [
+    {
+      "id": "where_is_control",
+      "description": "Where a control, button or switch is in a cockpit, around the seat, on a helmet HUD, mobiGlas or an MFD.",
+      "phrasings": [
+        "where is the power button",
+        "where's the landing gear switch in this ship",
+        "I can't find the door control",
+        "which panel has the engine switch",
+        "where do I turn the lights on in here"
+      ],
+      "slots": [
+        "control",
+        "ship",
+        "seat",
+        "screen"
+      ],
+      "needs_capture": "optional",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "what_is_symbol",
+      "description": "What a symbol, warning, light or label on screen means.",
+      "phrasings": [
+        "what is this warning",
+        "what does that red icon mean",
+        "what's that symbol on my visor",
+        "why is that light flashing",
+        "what does this message on the HUD mean"
+      ],
+      "slots": [
+        "ship",
+        "seat",
+        "screen"
+      ],
+      "needs_capture": "required",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "how_do_i",
+      "description": "How to do a task in game.",
+      "phrasings": [
+        "how do I quantum travel",
+        "how do I request landing",
+        "how do I get out of the seat",
+        "how do I set a route",
+        "how do I start this ship"
+      ],
+      "slots": [
+        "task",
+        "ship",
+        "seat"
+      ],
+      "needs_capture": "never",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "what_key",
+      "description": "Which key or button the player has bound to an action.",
+      "phrasings": [
+        "what key is landing gear",
+        "what's my key for flight ready",
+        "which button ejects me",
+        "I forgot the hotkey for lights",
+        "how do I toggle VTOL on my keyboard"
+      ],
+      "slots": [
+        "action"
+      ],
+      "needs_capture": "never",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "what_page_does",
+      "description": "What the page or app currently shown on an MFD or mobiGlas is for.",
+      "phrasings": [
+        "what is this screen for",
+        "what does this MFD page do",
+        "what am I looking at on mobiGlas",
+        "what's this panel showing",
+        "explain this page"
+      ],
+      "slots": [
+        "screen",
+        "ship",
+        "seat"
+      ],
+      "needs_capture": "required",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "im_stuck",
+      "description": "The player is stuck and something is not working.",
+      "phrasings": [
+        "my ship won't take off",
+        "I'm stuck, nothing happens",
+        "why can't I quantum",
+        "the door won't open",
+        "I can't get my engines on"
+      ],
+      "slots": [
+        "task",
+        "ship",
+        "seat",
+        "screen"
+      ],
+      "needs_capture": "optional",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "checklist",
+      "description": "Talk the player through a sequence of steps without pressing anything.",
+      "phrasings": [
+        "walk me through startup",
+        "give me the steps for landing",
+        "talk me through quantum travel",
+        "what's the checklist for takeoff",
+        "list the steps to get ready to fly"
+      ],
+      "slots": [
+        "task",
+        "ship",
+        "seat"
+      ],
+      "needs_capture": "never",
+      "default_length": "steps"
+    },
+    {
+      "id": "follow_up",
+      "description": "A follow-up to the previous help answer.",
+      "phrasings": [
+        "what's next",
+        "and then",
+        "say that again",
+        "give me the steps",
+        "which one was that"
+      ],
+      "slots": [],
+      "needs_capture": "never",
+      "default_length": "one_sentence"
+    },
+    {
+      "id": "do_it",
+      "description": "The player asks the assistant to do the action it just explained. The help tool never sends input; this is routed to the existing command routes.",
+      "phrasings": [
+        "do it for me",
+        "go ahead and do that",
+        "you do it",
+        "press it for me",
+        "just do that"
+      ],
+      "slots": [
+        "action"
+      ],
+      "needs_capture": "never",
+      "default_length": "one_sentence"
+    }
+  ]
+}

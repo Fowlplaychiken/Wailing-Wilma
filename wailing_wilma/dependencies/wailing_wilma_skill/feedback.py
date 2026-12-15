@@ -7,8 +7,10 @@ from contextlib import closing
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 FEEDBACK_DATABASE = "warning-feedback.sqlite3"
+REPLAY_TIMING_FILE = "last-video-warning-timing.json"
 FEEDBACK_ISSUES = frozenset({"wrong", "late", "repeated", "missed"})
 
 
@@ -41,6 +43,21 @@ class WarningSubmission:
 
 def utc_timestamp() -> str:
     return datetime.now(UTC).isoformat(timespec="milliseconds")
+
+
+def write_replay_timing(directory: str, timing: dict) -> None:
+    """Keep only the latest video-test warning receipt in the skill's data folder."""
+    target = Path(directory) / REPLAY_TIMING_FILE
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+                                prefix=".video-warning-", delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(timing, stream, allow_nan=False)
+        temporary.replace(target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _feedback_table(database: sqlite3.Connection) -> None:
