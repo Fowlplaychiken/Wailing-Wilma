@@ -1,7 +1,7 @@
 module: skills.wailing_wilma.main
 name: WailingWilma
 api_version: 3
-version: 0.1.173
+version: 0.1.174
 display_name: Wailing Wilma
 author: Star Citizen Computer project
 description:

@@ -1,11 +1,14 @@
 """Exercise the public ZIP in isolation. No game, credentials or reader needed."""
 
+import asyncio
 import hashlib
 import importlib
+import inspect
 import json
 import runpy
 import sys
 import tempfile
+import threading
 import unittest
 import zipfile
 from pathlib import Path
@@ -84,6 +87,7 @@ class ReleaseTest(unittest.TestCase):
                                 "instruments": gauges},
                     "derived": {"in_jump": False, "in_planet_frame": True, "radar_valid": True},
                 }
+                asyncio.run(self._disconnect(skill, state))
                 calls = instruments.LandingCallouts(state, 1)
                 gauges["radar_altitude"] = 99
                 self.assertEqual(calls.observe(state, 1.2), "100 meters.")
@@ -92,6 +96,37 @@ class ReleaseTest(unittest.TestCase):
                 gauges["radar_altitude"] = 3.5
                 self.assertIsNone(calls.observe(state, 1.6))
                 self.assertEqual(instruments.flight_report("landing", state), "Landed. Gear deployed.")
+
+    async def _disconnect(self, skill_type, state):
+        """Wingman cancels the poll on unsubscribe, even from inside delivery."""
+        polls, workers = [], []
+
+        def subscribe(callback, interval):
+            async def poll():
+                for _ in range(2):
+                    await asyncio.sleep(0)
+                    polls.append(interval)
+                    outcome = callback(None)
+                    if inspect.isawaitable(outcome):
+                        await asyncio.wait_for(outcome, timeout=1)
+
+            worker = asyncio.create_task(poll())
+            workers.append(worker)
+            return SimpleNamespace(unsubscribe=worker.cancel)
+
+        skill = object.__new__(skill_type)
+        skill._profile_loop = asyncio.get_running_loop()
+        skill._state_lock = threading.RLock()
+        skill._muted = False
+        skill._landing = None
+        skill.wingman = SimpleNamespace(sc_telemetry=SimpleNamespace(on_state=subscribe))
+        skill._pilot_instruments = lambda source: ("current", state)
+        self.assertIn("armed", await skill.wilma_landing_watch(True))
+        worker, = workers
+        await asyncio.wait({worker}, timeout=1)
+        self.assertTrue(worker.cancelled())
+        self.assertEqual(polls, [0.2])
+        self.assertIsNone(skill._landing)
 
     def test_reader_keeps_its_own_release_contract(self):
         with tempfile.TemporaryDirectory() as staging:
