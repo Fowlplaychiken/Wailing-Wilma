@@ -31,3 +31,13 @@ geometric warning mark, not a supplier logo or character likeness.
 
 See LICENSE for the source licence. No game images, credentials, audio tracks,
 voice assets or model weights are distributed with the package.
+
+
+## Passive flight settings
+
+The flight-assist readout uses the public Wingman telemetry facade when
+available. The setting names and active/available distinction follow the
+[Star Citizen flight settings reference](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleflightsettings/).
+No SDK schema, generated code or direct game connection is included in this
+skill ZIP. The readout implementation is maintained under the project licence.
+The skill does not invoke companion action tools or provide action review links.
