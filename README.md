@@ -24,4 +24,4 @@ Warnings can be late or missed. Keep watching your instruments.
 
 ## Optional tablet display
 
-Enable [Wingman Navigation](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module) for the same assistant and turn on **Tablet controls**. Open the **Wingman** tab in [VerseMFD](https://mfd.verseguide.com/) to see current visual warnings.
+Enable [Wingman Navigation](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module) for the same assistant and turn on **Tablet controls**. Open the **Wingman** tab in [VerseMFD](https://mfd.verseguide.com/) to see the most urgent confirmed warning. For the same alert on your main screen, enable **Show warnings on Wingman HUD** in Wilma.
