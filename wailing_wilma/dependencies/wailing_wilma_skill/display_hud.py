@@ -15,6 +15,8 @@ TEXT = {
     "blood_loss": "Blood loss warning", "incapacitation": "Incapacitation warning",
     "collision": "Proximity warning", "impact": "Impact warning", "life_support": "Life support warning",
     "radar": "Radar warning", "engines": "Engine warning", "flight": "Flight warning",
+    "hot": "Heat exposure", "cold": "Cold exposure",
+    "atmosphere": "Atmospheric pressure warning", "component": "Component warning",
     "torque": "Torque imbalance warning", "vehicle_health": "Vehicle health warning", "boost": "Boost warning",
 }
 
