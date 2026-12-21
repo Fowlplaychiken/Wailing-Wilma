@@ -8,4 +8,4 @@ Direct Haiku and Gemini 3 Flash preview each confirmed the incident within five 
 
 All July cloud runs together sent 312 requests. Prices were available for 283, totaling $0.30443. Each chart row shows its own cost coverage. The CPU reader ran Tesseract 5.5.4 on a Core i7-10700K with zero API fees.
 
-[Full offline chart](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.1/reader-breadth.html) · [All measurements](reader-trials.csv) · [Medical gameplay](https://www.youtube.com/watch?v=MyYzo6ZLsQ4&t=590s) · [Teammate treatment](https://www.youtube.com/watch?v=M1aUVtftoAo&t=22s)
+[Full offline chart](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-12-21/reader-breadth.html) · [All measurements](reader-trials.csv) · [Medical gameplay](https://www.youtube.com/watch?v=MyYzo6ZLsQ4&t=590s) · [Teammate treatment](https://www.youtube.com/watch?v=M1aUVtftoAo&t=22s)
