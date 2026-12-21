@@ -23,7 +23,6 @@ from urllib.parse import urlsplit
 from build import DEPENDENCIES, DEPENDENCY_FILES, SKILL
 
 PUBLIC_DEFAULTS = {
-    "engineering_owner_page": "",
     "vision_reader": "wingman",
     "vision_reader_model": "",
     "vision_reader_endpoint": "",
@@ -75,6 +74,15 @@ def check_module(text: str, name: str) -> None:
                "services.thread_priority"}
     packaged = {Path(path).stem for path in DEPENDENCY_FILES if path.endswith(".py")}
     for node in ast.walk(ast.parse(text, filename=name)):
+        # A public passive skill must never acquire a companion action route.
+        if isinstance(node, ast.Constant) and node.value in {
+            "wilma_review_adjustment", "sc_review_engineering_change", "engineering_owner_page",
+        }:
+            raise ValueError(f"Active integration requires removal from {name}")
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id == "getattr" and len(node.args) >= 2
+                and isinstance(node.args[1], ast.Constant) and node.args[1].value == "invoke"):
+            raise ValueError(f"Action invocation is forbidden in {name}")
         if isinstance(node, ast.Import):
             modules = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom) and node.level:

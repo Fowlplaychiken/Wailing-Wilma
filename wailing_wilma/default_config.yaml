@@ -1,7 +1,7 @@
 module: skills.wailing_wilma.main
 name: WailingWilma
 api_version: 3
-version: 0.1.174
+version: 0.1.175
 display_name: Wailing Wilma
 author: Star Citizen Computer project
 description:
@@ -28,16 +28,14 @@ discovery_keywords:
 - shield charge warning
 - power loss warning
 - engineering console
-- review a requested engineering adjustment
 discoverable_by_default: true
 auto_activate: false
 custom_properties:
-- id: engineering_owner_page
-  name: Engineering owner page
-  hint: Optional local Star Citizen Computer owner page, such as http://127.0.0.1:8451/computer/.
-    Leave out any token. Open the authenticated owner panel first, then use Wilma's review link.
-  property_type: string
-  value: ''
+- id: display_hud
+  name: Show warnings on Wingman HUD
+  hint: Show confirmed passive warnings in Wingman's information HUD when enabled.
+  property_type: boolean
+  value: true
   required: false
 - id: vision_reader
   name: Vision reader

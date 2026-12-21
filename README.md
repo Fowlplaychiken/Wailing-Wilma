@@ -4,7 +4,7 @@
 
 Get spoken Star Citizen warnings, ask for a quick flight report or catch up on recent events. Wilma runs as a Wingman AI skill on Windows. No tablet, second PC or game modifications required.
 
-**[Download the Windows skill ZIP](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/v0.1.174/wailing_wilma-0.1.174.zip)** · [All releases](https://github.com/Fowlplaychiken/Wailing-Wilma/releases) · [Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.2/reader-breadth.html)
+**[Download the Windows skill ZIP](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/v0.1.175/wailing_wilma-0.1.175.zip)** · [All releases](https://github.com/Fowlplaychiken/Wailing-Wilma/releases) · [Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.2/reader-breadth.html)
 
 ## First flight
 
@@ -12,7 +12,9 @@ Get spoken Star Citizen warnings, ask for a quick flight report or catch up on r
 2. Extract the **skill ZIP** into `%APPDATA%\ShipBit\WingmanAI\custom_skills`. Check that you have `custom_skills\wailing_wilma\default_config.yaml`, with no extra folder in between.
 3. Open Wingman, enable **Wailing Wilma** on your Wingman and bring Star Citizen to the foreground. Ask **“Wilma, data check.”** You’ll hear which sources are available.
 
-**5.0 preview.** Game-log reports and visual warnings can work independently of live telemetry. Flight instruments and landing callouts need both a game session sending data and a Wingman build that supports it. Stable Wingman 3.2.16 does not expose that feed. Installing the PTU alone does not enable those readings. This preview has not been qualified in live 5.0 gameplay.
+**Passive flight settings.** Ask “Wilma, flight assists” for a short report, or ask about proximity assist, landing assist, flight control, stability assist or wind compensation individually. These reports use the current Wingman telemetry facade when available. Missing settings remain unconfirmed. Wilma cannot change the settings or dispatch game actions.
+
+**5.0 preview.** Game-log reports and visual warnings can work independently of live telemetry. Flight instruments, settings and landing callouts need both a game session sending data and a Wingman build that supports the public telemetry facade. Stable Wingman 3.2.16 does not expose that feed. Installing the PTU alone does not enable those readings. This preview has not been qualified in live 5.0 gameplay.
 
 ## Try these by voice
 
@@ -29,6 +31,8 @@ Get spoken Star Citizen warnings, ask for a quick flight report or catch up on r
 Wilma can watch your cockpit, an engineering terminal, a vehicle you’re driving or your personal HUD. Enable the personal warnings you want in settings. **Watch engineering terminals on foot** lets you keep checking a console when you leave your seat. Wilma doesn’t send game inputs.
 
 **On approach** you can ask for callouts at 100, 50, 20, 10 and 5 meters. Radar measures height at the ship’s sensor. The wheels can touch before the gauge reads zero. Wilma skips busy or missed calls and stops at touchdown, a seat change, loss of focus or signal, or after five minutes. Say **“Stop landing callouts”** to end them sooner.
+
+**See warnings at a glance.** Enable Wingman’s information HUD and **Show warnings on Wingman HUD** in Wilma. For a tablet, enable **Tablet controls** in [Wingman Navigation](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module) 0.1.8 or later on the same pilot. Open **Wingman** on the Starbuck display. The most urgent confirmed visual warning clears automatically when its evidence expires. Muting callouts keeps these indicators visible.
 
 ## Set up visual warnings
 

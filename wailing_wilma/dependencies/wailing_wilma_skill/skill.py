@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import ipaddress
 import json
 import math
 import os
@@ -14,14 +13,20 @@ from collections.abc import Mapping
 from concurrent.futures import Future
 from contextlib import ExitStack, asynccontextmanager
 from typing import NamedTuple
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from api.enums import SpeechPriority
 from services.image_generation import vision_base64
 from skills.skill_base import Skill, command_action, tool
 
+try:
+    import sc_panel_link_v1 as panel_link
+except ModuleNotFoundError:
+    from . import sc_panel_link_v1 as panel_link
+
 from . import help as screen_help
+from . import display, display_hud
 from . import instruments
 from .feedback import (
     FEEDBACK_ISSUES,
@@ -111,13 +116,6 @@ _FLIGHT_LIGHTS = {
     "proximity": ("prox", {"minor_on": "Object nearby.", "major_on": "Collision danger."}),
     "quantum mode": ("qdrv", {"nominal": "Quantum mode active."}),
 }
-_FLIGHT_MODES = {
-    "coupled": ("ifcs_coupled", "Coupled mode"),
-    "cruise": ("ifcs_cruise_mode", "Cruise control"),
-    "g safe": ("ifcs_g_safe", "G-safe"),
-    "speed limiter": ("ifcs_speed_limiter", "Speed limiter"),
-    "gravity compensation": ("ifcs_gravity_compensation", "Gravity compensation"),
-}
 _FLIGHT_ALIASES = {"engine status": "engines", "engine warning": "engines",
                    "proximity warning": "proximity", "collision warning": "proximity",
                    "boost reserves": "boost", "boost reserve": "boost",
@@ -128,26 +126,20 @@ _LOG_EVENTS = {"last bleeding": ("bleeding", "bleeding"),
 
 def _flight_status(topic, vehicle):
     unknown = "I can't confirm that from ship telemetry."
-    if vehicle is None:
+    if not isinstance(vehicle, dict):
         return unknown
     if topic in _FLIGHT_LIGHTS:
         key, meanings = _FLIGHT_LIGHTS[topic]
         lights = vehicle.get("lights")
         state = lights.get(key) if isinstance(lights, dict) else None
         return meanings.get(state, unknown) if isinstance(state, str) else unknown
-    if topic in _FLIGHT_MODES:
-        key, label = _FLIGHT_MODES[topic]
-        settings = vehicle.get("settings")
-        mode = settings.get(key) if isinstance(settings, dict) else None
-        # Active is distinct from merely enabled. Missing flags normalize to false.
-        if isinstance(mode, dict) and mode.get("active") is True:
-            return f"{label} active."
+    if topic in instruments.FLIGHT_MODES or topic == "flight assists":
+        return instruments.flight_mode_report(topic, vehicle)
+    gauges = vehicle.get("instruments")
+    if not isinstance(gauges, dict):
         return unknown
-    instruments = vehicle.get("instruments")
-    if not isinstance(instruments, dict):
-        return unknown
-    reserve = instruments.get("boost_reserves")
-    low = instruments.get("boost_critical") is True
+    reserve = gauges.get("boost_reserves")
+    low = gauges.get("boost_critical") is True
     if type(reserve) in (float, int) and 0 < reserve <= 1:
         return f"Boost reserves {_spoken_percent(100 * reserve)}." + (" Low boost warning." if low else "")
     return "Low boost warning. Reserve unconfirmed." if low else unknown
@@ -216,45 +208,6 @@ _PLAIN = {
         "test mode, waiting for a Chrome or Firefox video window to be in front",
     "screen_source_unknown": "the screen source setting is not recognised",
 }
-
-
-_ENGINEERING_REVIEW_ACTIONS = {
-    "front_shields": "v_shield_raise_level_forward",
-    "rear_shields": "v_shield_raise_level_back",
-    "left_shields": "v_shield_raise_level_left",
-    "right_shields": "v_shield_raise_level_right",
-    "top_shields": "v_shield_raise_level_up",
-    "bottom_shields": "v_shield_raise_level_down",
-    "weapons_power_down": "v_engineering_assignment_weapons_decrease",
-    "weapons_power_up": "v_engineering_assignment_weapons_increase",
-    "shield_power_up": "v_engineering_assignment_shields_increase",
-    "shield_power_down": "v_engineering_assignment_shields_decrease",
-    "engines_power_up": "v_engineering_assignment_engine_increase",
-    "engines_power_down": "v_engineering_assignment_engine_decrease",
-    "reset_power": "v_engineering_assignment_reset",
-    "reset_shields": "v_shield_reset_level",
-}
-_SPOKEN_ENGINEERING_REVIEW = "sc_review_engineering_change"
-
-
-def _owner_review_link(page: object, action_id: str) -> str | None:
-    if not isinstance(page, str) or any(not "!" <= c <= "~" for c in page):
-        return None
-    try:
-        parts = urlsplit(page)
-        host = ipaddress.ip_address(parts.hostname or "")
-        port = parts.port
-    except ValueError:
-        return None
-    if (not host.is_loopback or parts.scheme not in {"http", "https"} or port is None
-            or parts.path not in {"/computer/", "/computer/index.html"}
-            or parts.username is not None or parts.query or parts.fragment
-            or "%" in parts.netloc
-            or "?" in page or "#" in page):
-        return None
-    host_part = f"[{host}]" if host.version == 6 else str(host)
-    query = urlencode({"engineering_action": action_id})
-    return f"{parts.scheme}://{host_part}:{port}/computer/?{query}"
 
 
 # Spoken once when the offloaded reader drops, and once when it comes back (A-17).
@@ -418,6 +371,7 @@ class WailingWilma(Skill):
         self._owned_tasks = set()
         self._speech_task: asyncio.Task | None = None
         self._last_warning: _ConfirmedWarning | None = None
+        self._detach_panel = None
 
     async def prepare(self):
         await super().prepare()
@@ -432,10 +386,19 @@ class WailingWilma(Skill):
         self._policy = preferences.warning_policy()
         if self.retrieve_custom_property_value("start_enabled", []) is True:
             await self.wilma_start()
+        if self._detach_panel:
+            self._detach_panel()
+        self._detach_panel = panel_link.attach(self.wingman, "wilma", self._panel_reading)
+
+    async def _panel_reading(self):
+        return await self.wilma_status("display")
 
     async def unload(self):
         with self._state_lock:
             self._unloading = True
+        if self._detach_panel:
+            self._detach_panel()
+            self._detach_panel = None
         await self.wilma_stop()
         if self._thread is not None and self._thread.is_alive():
             raise RuntimeError(
@@ -480,6 +443,7 @@ class WailingWilma(Skill):
         with self._state_lock:
             self._worker_loop = asyncio.get_running_loop()
             self._task = asyncio.current_task()
+        hud_task = asyncio.create_task(display_hud.run(self, generation))
         try:
             if generation != self._generation:
                 return
@@ -492,6 +456,8 @@ class WailingWilma(Skill):
         except Exception:
             self.log.error("Wailing Wilma visual worker failed.", server_only=True)
         finally:
+            hud_task.cancel()
+            await asyncio.gather(hud_task, return_exceptions=True)
             if not startup.done():
                 startup.set_result(_START_FAILED)
             # A speech request or bounded first-use probe may still be running.
@@ -581,8 +547,28 @@ class WailingWilma(Skill):
         return await self.wilma_state("sitrep")
 
     @tool(name="wilma_status", description="Check monitoring, configuration and game data connection. "
-          "For a sitrep or current readings use wilma_state instead.")
-    async def wilma_status(self) -> str:
+          "Use status_format display for bounded JSON HUD status. For readings use wilma_state.")
+    async def wilma_status(self, status_format: str = "voice") -> str:
+        if status_format == "display":
+            with self._state_lock:
+                now = time.monotonic_ns() // 1_000_000
+                stopped = self._unloading or self.is_unloaded or self._stopping
+                state = ("stopped" if stopped else "starting" if self._status == "starting"
+                         else "watching" if self._status.startswith("watching") else
+                         "unavailable" if self._thread and self._thread.is_alive() else "stopped")
+                candidates = []
+                if not stopped and self._screen_source() == "game":
+                    current = self._reading_scope_current()
+                    reader = self._reader_signature[0] if self._reader_signature else None
+                    if state == "watching" and not current:
+                        state = "unavailable"
+                    rows = self._policy.snapshot(now, scope_current=current,
+                        verify_cockpit=self._cockpit_verification_enabled(reader))
+                    candidates.extend(display.vision_candidates(rows, self._policy, self._policy.freshness_ms))
+
+                return display.render(state, self._muted, candidates)
+        if status_format != "voice":
+            return "Choose voice or display."
         with self._state_lock:
             status = self._status_text()
             if self._landing is not None:
@@ -629,7 +615,7 @@ class WailingWilma(Skill):
                        "engine power, sensor power, gravity generator power, life support power, "
                        "cooler power, shield generator power or shield emitter power. "
                        "For flight, use boost, engines, proximity, quantum mode, coupled, cruise, G-safe, "
-                       "speed limiter or gravity compensation. Also accepts speed, heading, "
+                       "speed limiter, gravity compensation or flight assists. Also accepts speed, heading, "
                        "altitude, radar altitude, vertical speed, flight report or landing "
                        "check. Use data check for feed status. For history use what did I "
                        "miss, last bleeding or last incapacitation. "
@@ -674,7 +660,8 @@ class WailingWilma(Skill):
             with self._state_lock:
                 return self._recent_log_event(*_LOG_EVENTS[topic])
         flight = _FLIGHT_ALIASES.get(topic, topic)
-        if flight == "boost" or flight in _FLIGHT_LIGHTS or flight in _FLIGHT_MODES:
+        if (flight == "boost" or flight in _FLIGHT_LIGHTS
+                or flight in instruments.FLIGHT_MODES or flight == "flight assists"):
             with self._state_lock:
                 return _flight_status(flight, self._current_telemetry_vehicle())
         if topic in {"heart rate", "my heart rate", "pulse", "my pulse"}:
@@ -1039,67 +1026,6 @@ class WailingWilma(Skill):
         if percent == 0:
             return f"Wailing Wilma {spoken} warnings are back to {low:g} percent."
         return f"Wailing Wilma will warn about {spoken} at {low:g} percent until you reset it."
-
-    @tool(name="wilma_review_adjustment",
-          description=("For an explicit request for one engineering adjustment, start its "
-                       "spoken confirmation review or show its owner review link. Actions: "
-                       "front_shields, rear_shields, left_shields, "
-                       "right_shields, top_shields, bottom_shields, weapons_power_down, "
-                       "weapons_power_up, shield_power_up, shield_power_down, "
-                       "engines_power_up, engines_power_down, reset_power, reset_shields. "
-                       "Use last_alerted_shield "
-                       "only when the player explicitly refers to the last spoken shield "
-                       "warning. Clarify other unnamed targets. A warning alone is never an order. "
-                       "The companion must receive physical player confirmation before it "
-                       "can apply a spoken review."))
-    async def wilma_review_adjustment(self, adjustment: str) -> str:
-        if self._screen_source() == "video_playback":
-            return "Engineering adjustments are unavailable in video test mode."
-        if adjustment == "last_alerted_shield":
-            with self._state_lock:
-                face = None
-                if not self._muted and self._reading_scope_current():
-                    face = self._policy.last_alerted_shield(time.monotonic_ns() // 1_000_000)
-                else:
-                    self._policy.clear_warning_reference()
-            if face is None:
-                return "Please name the shield face you want to increase."
-            face = {"port": "left", "starboard": "right"}.get(face, face)
-            adjustment = f"{face}_shields"
-        action_id = _ENGINEERING_REVIEW_ACTIONS.get(adjustment) if type(adjustment) is str else None
-        if action_id is None:
-            return "Ask for one supported adjustment and name the system or shield face."
-        tools = getattr(self.wingman, "tools", None)
-        has = getattr(tools, "has", None)
-        source = getattr(tools, "source", None)
-        invoke = getattr(tools, "invoke", None)
-        if (callable(has) and callable(source) and callable(invoke)
-                and has(_SPOKEN_ENGINEERING_REVIEW)
-                and source(_SPOKEN_ENGINEERING_REVIEW) == "StarCitizenComputer"):
-            result = await invoke(_SPOKEN_ENGINEERING_REVIEW, {"adjustment": adjustment})
-            if result.skill == "StarCitizenComputer" and result.response:
-                return result.response
-            return "I couldn't verify the engineering review. Check the ship before trying again."
-        link = _owner_review_link(
-            self.retrieve_custom_property_value("engineering_owner_page", []), action_id,
-        )
-        if link is None:
-            return "Set the local Engineering owner page in Wailing Wilma settings first."
-        show_dialog = getattr(getattr(self.wingman, "ui", None), "show_dialog", None)
-        if not callable(show_dialog):
-            return "This Wingman version cannot open the engineering review dialog."
-        try:
-            shown = await show_dialog(
-                "Review one engineering adjustment",
-                f"[Select the requested adjustment]({link}) in your open owner panel. "
-                "Review the current reading there, then choose Apply if you still want the change.",
-            )
-        except (AttributeError, OSError, RuntimeError):
-            shown = False
-        if shown is not True:
-            return ("I couldn't show the review link. "
-                    "Open your owner panel and select the adjustment under Engineering.")
-        return "The engineering review link is ready. Nothing has been applied."
 
     def _reset_policy(self):
         with self._state_lock:
