@@ -96,6 +96,7 @@ class ReleaseTest(unittest.TestCase):
                                 "instruments": gauges},
                     "derived": {"in_jump": False, "in_planet_frame": True, "radar_valid": True},
                 }
+                self._warning_displays(namespace)
                 asyncio.run(self._disconnect(skill, state))
                 calls = instruments.LandingCallouts(state, 1)
                 gauges["radar_altitude"] = 99
@@ -105,6 +106,51 @@ class ReleaseTest(unittest.TestCase):
                 gauges["radar_altitude"] = 3.5
                 self.assertIsNone(calls.observe(state, 1.6))
                 self.assertEqual(instruments.flight_report("landing", state), "Landed. Gear deployed.")
+
+    def _warning_displays(self, namespace):
+        policy = importlib.import_module(namespace + ".policy")
+        display = importlib.import_module(namespace + ".display")
+        hud = importlib.import_module(namespace + ".display_hud")
+        self.assertEqual(set(display.VISION_KEYS), policy._KINDS)
+        self.assertLessEqual(set(display.VISION_KEYS.values()), set(hud.TEXT))
+        samples = (
+            ("component_health", "Port cooler", 15, "HEALTH 15%", "component", 1),
+            ("component_failed", "Cooler 1", True, "FAILED", "component", 2),
+            ("environment_warning", "Atmospheric pressure", True,
+             "Warning. Atmospheric pressure. Divert path.", "atmosphere", 1),
+            ("personal_heat_status", "Heat exposure", "exposure",
+             policy._PERSONAL_STATUS_EVIDENCE["personal_heat_status"]["exposure"], "hot", 1),
+            ("personal_cold_status", "Cold exposure", "damage",
+             policy._PERSONAL_STATUS_EVIDENCE["personal_cold_status"]["damage"], "cold", 2),
+        )
+        for kind, label, value, evidence, key, rank in samples:
+            with self.subTest(kind=kind):
+                watch = policy.WilmaPolicy(
+                    confirmations=2, personal_status_categories={"thermal_exposure"},
+                    freshness_ms=1000,
+                )
+
+                def indicator(at, **options):
+                    rows = watch.snapshot(at, **options)
+                    choices = display.vision_candidates(rows, watch, watch.freshness_ms)
+                    return json.loads(display.render("watching", True, choices))["warning"]
+
+                for tick in (100, 200):
+                    notices = watch.observe(
+                        (policy.Reading(kind, label, value, evidence),),
+                        capture_id=str(tick), captured_ms=tick, now_ms=tick, scope="game",
+                        scene="fps" if kind.startswith("personal") else "cockpit",
+                    )
+                    if tick == 100:
+                        self.assertIsNone(indicator(tick))
+                self.assertTrue(notices)
+                self.assertEqual(indicator(300), {"key": key, "rank": rank, "ttl_ms": 900})
+                if kind == "environment_warning":
+                    self.assertIsNone(indicator(300, verify_cockpit=True))
+                    watch.record_cockpit_verification(notices, notices)
+                    self.assertEqual(indicator(300, verify_cockpit=True)["key"], key)
+                self.assertIsNone(indicator(310, scope_current=False))
+                self.assertIsNone(indicator(1200))
 
     async def _disconnect(self, skill_type, state):
         """Wingman cancels the poll on unsubscribe, even from inside delivery."""

@@ -18,6 +18,9 @@ VISION_KEYS = {
     "life_support_demand_percent": "life_support_demand",
     "torque_imbalance_warning": "torque", "emp_warning": "emp", "personal_hydration_status": "hydration",
     "personal_nutrition_status": "nutrition",
+    "personal_heat_status": "hot", "personal_cold_status": "cold",
+    "environment_warning": "atmosphere", "component_failed": "component",
+    "component_health": "component",
 }
 SAFE_KEYS = frozenset(VISION_KEYS.values()) | {
     "health", "blood_oxygen", "blood_loss", "incapacitation", "collision", "impact", "radar", "engines", "flight",

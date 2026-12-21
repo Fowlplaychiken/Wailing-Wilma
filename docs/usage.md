@@ -70,6 +70,6 @@ Feedback can include your note, warning text and timing details. Keep the feedba
 
 For Wingman’s information HUD, enable the HUD and turn on **Show warnings on Wingman HUD** in Wilma. For a tablet, follow the [Wingman Navigation display setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module#add-a-display). Allow **Wingman Controls** in VerseMFD and ask **“Check tablet controls.”**
 
-The tablet shows the most urgent confirmed visual warning and clears it when the reading expires. Muting Wilma’s voice leaves the visual indicator available.
+The tablet and HUD show one urgent warning at a time. A component warning can mean low health or a failure. **Atmospheric pressure** is the flight warning. For your character, enable **Heat and cold exposure warnings on foot**. That option starts off. The indicator clears when its evidence expires. You can mute Wilma’s voice and keep the indicator.
 
 [Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.2/reader-breadth.html) · [Credits](../NOTICE.md) · [License](../LICENSE)
