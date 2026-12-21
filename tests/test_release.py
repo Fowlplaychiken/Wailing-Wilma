@@ -83,6 +83,7 @@ class ReleaseTest(unittest.TestCase):
                         self.assertTrue(set(entry["source_ids"]).issubset(pack.sources))
 
                 instruments = importlib.import_module(namespace + ".instruments")
+                self._check_cockpit_origin(skill, instruments)
                 window = SimpleNamespace(image_path=r"D:\Games\PTU\Bin64\StarCitizen.exe")
                 self.assertEqual(instruments.game_branch(window), "PTU")
                 wrong = SimpleNamespace(state=lambda branch: {"environment": "LIVE"})
@@ -106,6 +107,32 @@ class ReleaseTest(unittest.TestCase):
                 gauges["radar_altitude"] = 3.5
                 self.assertIsNone(calls.observe(state, 1.6))
                 self.assertEqual(instruments.flight_report("landing", state), "Landed. Gear deployed.")
+
+    def _check_cockpit_origin(self, skill_type, instruments):
+        def blocked(*args):
+            self.fail("A simulated reading was requested.")
+
+        skill = object.__new__(skill_type)
+        skill._game_source = instruments.GameSource()
+        reader = SimpleNamespace(released=True, available=True, live=True, answering=True,
+                                 state=blocked, situation=blocked)
+        log = SimpleNamespace(environment="SIMULATOR", state=blocked)
+        skill.wingman = SimpleNamespace(sc_telemetry=reader, sc_gamelog=log)
+        self.assertIsNone(instruments.log_state(log, None))
+        self.assertIsNone(skill._telemetry_seat())
+        self.assertIn("simulator", skill._connection_status())
+        clock = [10.0]
+        with patch.object(instruments, "time", SimpleNamespace(monotonic=lambda: clock[0])):
+            log.environment = "LIVE"
+            self.assertFalse(skill._telemetry_source_current(reader))
+            clock[0] = 17.9
+            self.assertFalse(skill._telemetry_source_current(reader))
+            clock[0] = 18.0
+            self.assertTrue(skill._telemetry_source_current(reader))
+            reader.answering = False
+            self.assertFalse(skill._telemetry_source_current(reader))
+        del log.environment
+        self.assertFalse(skill._telemetry_source_current(reader))
 
     def _warning_displays(self, namespace):
         policy = importlib.import_module(namespace + ".policy")

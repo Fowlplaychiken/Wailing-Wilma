@@ -6,6 +6,9 @@ spoken as free text. The log is history, never continuity of a flight instrument
 
 from __future__ import annotations
 
+import threading
+import time
+
 from datetime import datetime
 from math import isfinite
 from pathlib import PureWindowsPath
@@ -50,7 +53,55 @@ def game_branch(window):
     return branch if branch in ENVIRONMENTS else None
 
 
+# Core can run its simulator with a fresh, live-looking stream even when
+# real Game Telemetry is off. The public Game.log environment identifies it.
+COCKPIT_HOLDS = {
+    "simulator": "Wingman simulator active. Live instrument reports are paused.",
+    "handoff": "Waiting for the game feed after the simulation.",
+    "unconfirmed": "I can't confirm a live game source.",
+}
+
+
+class GameSource:
+    """Keep practice readings separate, including while Core retires a reader."""
+
+    def __init__(self):
+        self._resume = 0.0
+        self._lock = threading.Lock()
+
+    def hold(self, wingman, reader):
+        try:
+            modern = callable(getattr(reader, "situation", None))
+            log = getattr(wingman, "sc_gamelog", None)
+            # None means no log events yet. A missing facade on a cockpit
+            # build means we cannot tell which source is in use.
+            environment = log.environment if modern else getattr(log, "environment", None)
+            if environment is not None and not isinstance(environment, str):
+                return "unconfirmed"
+            with self._lock:
+                if environment == "SIMULATOR":
+                    self._resume = None
+                    return "simulator"
+                if self._resume is None:
+                    # Core restores the log before stopping its telemetry
+                    # reader. Allow its 5 s join and 3 s frame lifetime.
+                    self._resume = time.monotonic() + 8
+                if self._resume and time.monotonic() < self._resume:
+                    return "handoff"
+            # answering reflects the player's switch. The status property
+            # also scans user.cfg files and is unsuitable for the poll loop.
+            if modern:
+                live = reader.live
+                if type(live) is not bool or (live and reader.answering is not True):
+                    return "unconfirmed"
+        except Exception:
+            return "unconfirmed"
+        return None
+
+
 def log_state(source, window):
+    if getattr(source, "environment", None) == "SIMULATOR":
+        return None
     branch = game_branch(window)
     if not branch:
         # Unscoped state is whichever file logged last. It is useful for an
