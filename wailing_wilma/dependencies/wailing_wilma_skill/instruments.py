@@ -127,6 +127,49 @@ FLIGHT_TOPICS = {
 }
 
 
+# The public telemetry facade reports switch activity separately from availability.
+# A missing or unrecognized setting never establishes an inactive switch.
+FLIGHT_MODES = {
+    "coupled": ("ifcs_coupled", "Coupled mode"),
+    "cruise": ("ifcs_cruise_mode", "Cruise control"),
+    "g safe": ("ifcs_g_safe", "G-safe"),
+    "speed limiter": ("ifcs_speed_limiter", "Speed limiter"),
+    "gravity compensation": ("ifcs_gravity_compensation", "Gravity compensation"),
+    "proximity assist": ("ifcs_proximity_assist", "Proximity assist"),
+    "landing assist": ("ifcs_proximity_assist_landing", "Landing proximity assist"),
+    "flight control": ("ifcs_core", "Flight control"),
+    "stability assist": ("ifcs_stability", "Stability assist"),
+    "wind compensation": ("ifcs_wind_compensation", "Wind compensation"),
+}
+
+
+def flight_mode_report(topic, vehicle):
+    """Read a current ship setting without changing it or assuming absent flags."""
+    unknown = "I can't confirm that from ship telemetry."
+    if not isinstance(vehicle, dict) or vehicle.get("type") != "spaceship":
+        return unknown
+    settings = vehicle.get("settings")
+    if not isinstance(settings, dict):
+        return unknown
+    names = tuple(FLIGHT_MODES) if topic == "flight assists" else (topic,)
+    lines = []
+    for name in names:
+        if name not in FLIGHT_MODES:
+            continue
+        key, label = FLIGHT_MODES[name]
+        setting = settings.get(key)
+        if not isinstance(setting, dict):
+            continue
+        active, enabled = setting.get("active"), setting.get("enabled")
+        if active is True:
+            lines.append(f"{label} active.")
+        elif active is False and enabled is True:
+            lines.append(f"{label} inactive.")
+        if len(lines) == 4:
+            break
+    return " ".join(lines) or unknown
+
+
 def _number(raw, bound):
     # Absent numeric fields become zero in Wingman. Preserve that uncertainty,
     # including a possible due-north heading or a zero vertical speed.

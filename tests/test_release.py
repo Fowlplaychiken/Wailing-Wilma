@@ -37,6 +37,7 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(manifest["version"], build.release_version())
                 expected = {*build.SKILL_FILES, *build.DOCUMENTATION}
                 expected.update(f"dependencies/{namespace}/{name}" for name in build.DEPENDENCY_FILES)
+                expected.add("dependencies/sc_panel_link_v1.py")
                 self.assertEqual(set(manifest["files"]), expected)
                 self.assertCountEqual(
                     archive.namelist(),
@@ -62,6 +63,14 @@ class ReleaseTest(unittest.TestCase):
                 skill = runpy.run_path(str(root / "main.py"))["WailingWilma"]
                 self.assertEqual(skill.__module__, namespace + ".skill")
                 help_packs = importlib.import_module(namespace + ".help_packs")
+                module = importlib.import_module(namespace + ".skill")
+                self.assertFalse(hasattr(module.WailingWilma, "wilma_review_adjustment"))
+                self.assertEqual(module._FLIGHT_ALIASES["cruise control"], "cruise")
+                self.assertEqual(module._flight_status("flight assists", {
+                    "type": "spaceship", "settings": {
+                        "ifcs_proximity_assist": {"active": True, "enabled": True},
+                    },
+                }), "Proximity assist active.")
                 self.assertTrue(help_packs.load_intents())
                 packs = help_packs.load_packs(game_build="5.0.0").packs
                 self.assertEqual(len(packs), 3)
@@ -139,6 +148,31 @@ class ReleaseTest(unittest.TestCase):
                         archive.read("wilma-terminal-ocr/" + relative),
                         original.replace(b"\r\n", b"\n"),
                     )
+
+    def test_passive_flight_modes(self):
+        from wailing_wilma.dependencies.wailing_wilma_skill.instruments import flight_mode_report
+
+        unknown = "I can't confirm that from ship telemetry."
+        self.assertEqual(flight_mode_report("flight assists", None), unknown)
+        self.assertEqual(flight_mode_report("flight assists", {
+            "type": "ground", "settings": {"ifcs_coupled": {"active": True}},
+        }), unknown)
+        ship = {"type": "spaceship", "settings": {
+            "ifcs_coupled": {"active": False, "enabled": False},
+            "ifcs_proximity_assist": {"active": False, "enabled": True},
+            "ifcs_stability": {"active": True, "enabled": False},
+            "ifcs_wind_compensation": {"active": 1, "enabled": True},
+        }}
+        self.assertEqual(flight_mode_report("coupled", ship), unknown)
+        self.assertEqual(flight_mode_report("wind compensation", ship), unknown)
+        self.assertEqual(flight_mode_report("flight assists", ship),
+                         "Proximity assist inactive. Stability assist active.")
+
+    def test_export_refuses_action_routes(self):
+        with self.assertRaisesRegex(ValueError, "Action invocation"):
+            sync_skill.check_module('getattr(tools, "invoke")', "skill.py")
+        with self.assertRaisesRegex(ValueError, "Active integration"):
+            sync_skill.check_module('"wilma_review_adjustment"', "skill.py")
 
     def test_export_refuses_private_imports_and_nonpublic_citations(self):
         with self.assertRaisesRegex(ValueError, "Review new import"):
