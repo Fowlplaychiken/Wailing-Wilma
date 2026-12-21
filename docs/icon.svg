@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Wailing Wilma">
+  <defs>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#193149"/><stop offset="1" stop-color="#091521"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#face)" stroke="#365064" stroke-width="2"/>
+  <circle cx="64" cy="64" r="47" fill="none" stroke="#344d61" stroke-width="3"/>
+  <g stroke="#72d6f8" stroke-linecap="round" fill="none">
+    <path d="M19 51A47 47 0 0 1 52 19m24 90a47 47 0 0 0 33-32" stroke-width="4"/>
+    <path d="M64 15v6m0 86v6M15 64h6m86 0h6" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="64" cy="36" r="10" fill="#c6e6f5"/>
+    <path d="M34 65c0-38 60-38 60 0" fill="none" stroke="#72d6f8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M40 68c-3-40 51-39 48-1l-3 10a22 22 0 0 1-42 0z" fill="#13273a"/>
+    <path d="M40 65c-2-32 49-35 48 0-8-1-12-6-16-13-5 7-18 12-32 13z" fill="#e3f3fc"/>
+    <g fill="none" stroke="#e3f3fc" stroke-width="4" stroke-linecap="round">
+      <path d="M43 73Q45 94 64 96q12 0 19-11"/>
+      <circle cx="53" cy="72" r="8"/><circle cx="75" cy="72" r="8"/>
+      <path d="M61 71q3-2 6 0m-8 14q4 3 8 0"/>
+    </g>
+    <g fill="#72d6f8">
+      <rect x="29" y="60" width="10" height="20" rx="5"/><rect x="89" y="60" width="10" height="20" rx="5"/>
+      <rect x="70" y="83" width="12" height="7" rx="3.5"/>
+    </g>
+    <path d="M94 76Q93 86 79 86" fill="none" stroke="#72d6f8" stroke-width="4"/>
+  </g>
+</svg>
