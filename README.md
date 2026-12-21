@@ -20,6 +20,8 @@ Ask the [Wingman AI](https://www.wingman-ai.com/) voice assistant for a Star Cit
 
 **Screen monitoring is off by default.** [Choose a vision reader](docs/usage.md#choose-a-vision-reader) before saying **“Start Wailing Wilma.”** Wilma sends images of your foreground game window to that reader. Hosted readers may charge per image. Say **“Stop Wailing Wilma”** to stop monitoring.
 
+In Wingman’s cockpit preview, Wilma pauses instrument reports when it detects the simulator. [Check the data source](docs/usage.md) if reports stay quiet.
+
 Warnings can be late or missed. Keep watching your instruments.
 
 ## Optional tablet display

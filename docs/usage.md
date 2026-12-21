@@ -17,6 +17,8 @@ Bring Star Citizen to the foreground and ask **“Wilma, data check.”** Each s
 
 **Star Citizen 5.0 preview.** Flight instruments, settings and landing callouts need a game session sending telemetry and a Wingman build that exposes it. Wingman 3.2.16 lacks that feed. Installing the PTU alone won’t enable it. Game-log reports and visual warnings can work independently. This preview hasn’t been verified in live 5.0 gameplay.
 
+**Wingman's cockpit simulator.** Ask “Wilma, data check.” When Wingman identifies a simulation, Wilma pauses live instrument reports and ignores its practice log. After stopping the simulator, allow eight seconds for the game feed to take over. If it stays quiet, check Game Telemetry in Wingman and enter a live session. This check relies on [Wingman’s source information](https://github.com/ShipBit/wingman-ai/pull/558). Screen reading is a separate feature.
+
 Wilma reports settings without changing them. Ask specifically about **suit oxygen** or **ship oxygen** to identify the gauge you mean. A local air reading alone can’t tell you whether it’s safe to remove a helmet.
 
 ## Use landing callouts

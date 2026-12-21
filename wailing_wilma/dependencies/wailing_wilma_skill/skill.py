@@ -337,6 +337,7 @@ class WailingWilma(Skill):
         self._stopping = False
         self._unloading = False
         self._state_lock = threading.RLock()
+        self._game_source = instruments.GameSource()
         self._capture_slot = threading.Lock()
         self._generation = 0
         self._muted = False
@@ -583,6 +584,9 @@ class WailingWilma(Skill):
             source = getattr(self.wingman, "sc_telemetry", None)
             if getattr(source, "released", False) is not True:
                 return ""
+            held = self._game_source.hold(self.wingman, source)
+            if held:
+                return " " + instruments.COCKPIT_HOLDS[held]
             available = source.available
             if available is False:
                 return " Telemetry listener is off."
@@ -1055,11 +1059,11 @@ class WailingWilma(Skill):
         except ValueError:
             return False
 
-    @staticmethod
-    def _telemetry_source_current(source, *, release_default=True):
+    def _telemetry_source_current(self, source, *, release_default=True):
         return (getattr(source, "released", release_default) is True
                 and getattr(source, "available", False) is True
-                and getattr(source, "live", True) is not False)
+                and getattr(source, "live", True) is not False
+                and self._game_source.hold(self.wingman, source) is None)
 
     def _telemetry_seat(self):
         """Bind the current seat to the facade that supplied its fresh snapshot."""
