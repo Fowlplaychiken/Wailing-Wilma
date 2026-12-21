@@ -19,7 +19,7 @@ DEPENDENCY_FILES = (
     "help_packs/engineering-terminal.json", "help_packs/generic-flight.json",
     "help_packs/personal-hud.json",
 )
-DOCUMENTATION = ("README.md", "LICENSE", "NOTICE.md", "docs/wilma-warning-flow.svg")
+DOCUMENTATION = ("README.md", "LICENSE", "NOTICE.md", "docs/wilma-warning-flow.svg", "docs/usage.md")
 
 
 def release_version() -> str:
