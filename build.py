@@ -15,7 +15,7 @@ SKILL_FILES = ("__init__.py", "main.py", "default_config.yaml", "logo.png")
 DEPENDENCY_FILES = (
     "__init__.py", "skill.py", "foreground.py", "image_encoding.py",
     "policy.py", "preferences.py", "reader.py", "feedback.py", "prompt.py",
-    "instruments.py", "help.py", "help_packs.py", "help_intents.json",
+    "instruments.py", "display.py", "display_hud.py", "help.py", "help_packs.py", "help_intents.json",
     "help_packs/engineering-terminal.json", "help_packs/generic-flight.json",
     "help_packs/personal-hud.json",
 )
@@ -32,6 +32,7 @@ def release_version() -> str:
 
 def build(destination: Path) -> dict:
     files = {name: (SKILL / name).read_bytes() for name in SKILL_FILES}
+    files["dependencies/sc_panel_link_v1.py"] = (SKILL / DEPENDENCIES / "sc_panel_link_v1.py").read_bytes()
     version = release_version()
     namespace = "wailing_wilma_skill_v" + version.replace(".", "_")
     for name in DEPENDENCY_FILES:

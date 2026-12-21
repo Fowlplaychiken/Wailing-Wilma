@@ -204,6 +204,9 @@ def decode_image_base64(encoded: str) -> bytes:
     return raw
 
 
+_BASE64_BODY = re.compile(r"[A-Za-z0-9+/]*")
+
+
 def _image_url(image: str, limit: int) -> str:
     if type(image) is not str:
         raise ReaderUnavailable("invalid_image")
@@ -215,12 +218,18 @@ def _image_url(image: str, limit: int) -> str:
     }
     for prefix, magic in prefixes.items():
         if image.startswith(prefix):
-            data = image[len(prefix) :]
+            # Check the alphabet in place. Only the final quartet may be
+            # padded. No full-frame string slice or decoded image is needed.
+            start = len(prefix)
+            size = len(image) - start
+            if size < 4 or size % 4 or not _BASE64_BODY.fullmatch(image, start, len(image) - 4):
+                break
             try:
-                raw = decode_image_base64(data)
+                decode_image_base64(image[-4:])
+                header = decode_image_base64(image[start : start + 12])
             except ValueError:
                 break
-            if raw.startswith(magic):
+            if header.startswith(magic):
                 return image
             break
     raise ReaderUnavailable("invalid_image")
@@ -239,7 +248,8 @@ def _ollama_context_exceeded(error):
     """Recognize a typed context-limit response, including a wrapped runner error."""
     if not isinstance(error, dict):
         return False
-    if error.get("type") == "exceed_context_size_error" or error.get("code") == "context_length_exceeded":
+    if (error.get("type") == "exceed_context_size_error"
+            or error.get("code") == "context_length_exceeded"):
         return True
     # Some Ollama versions return the runner's JSON as the outer error message.
     message = error.get("message")
@@ -366,7 +376,9 @@ async def read_image(
                     remaining_ms = math.floor(remaining * 1_000)
                     if remaining_ms < 1:
                         raise ReaderUnavailable("deadline_exceeded")
-                    headers[OCR_REPLY_BUDGET_HEADER] = str(min(remaining_ms, MAX_OCR_REPLY_BUDGET_MS))
+                    headers[OCR_REPLY_BUDGET_HEADER] = str(
+                        min(remaining_ms, MAX_OCR_REPLY_BUDGET_MS)
+                    )
                     if urlsplit(url).hostname in OCR_LOOPBACK_HOSTS:
                         headers[OCR_REPLY_DEADLINE_HEADER] = str(
                             time.monotonic_ns() + math.floor(remaining * 1_000_000_000)
