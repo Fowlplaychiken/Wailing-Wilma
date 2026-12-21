@@ -72,4 +72,4 @@ For Wingman’s information HUD, enable the HUD and turn on **Show warnings on W
 
 The tablet and HUD show one urgent warning at a time. A component warning can mean low health or a failure. **Atmospheric pressure** is the flight warning. For your character, enable **Heat and cold exposure warnings on foot**. That option starts off. The indicator clears when its evidence expires. You can mute Wilma’s voice and keep the indicator.
 
-[Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-11-22.2/reader-breadth.html) · [Credits](../NOTICE.md) · [License](../LICENSE)
+[Gameplay tests](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/gameplay-tests.md) · [Reader benchmarks](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/benchmarks-2026-12-21/reader-breadth.html) · [Credits](../NOTICE.md) · [License](../LICENSE)
