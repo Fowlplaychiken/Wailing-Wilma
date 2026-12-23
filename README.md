@@ -12,6 +12,8 @@ Ask the [Wingman AI](https://www.wingman-ai.com/) voice assistant for a Star Cit
 2. Quit Wingman. Extract the `wailing_wilma` folder into `%APPDATA%\ShipBit\WingmanAI\custom_skills`.
 3. Reopen Wingman, enable **Wailing Wilma** for your assistant and bring Star Citizen to the foreground. Say **“Wilma, data check.”**
 
+For live gauges, [connect Wingman to Star Citizen](docs/usage.md#live-instruments). You can leave **Game actions** off.
+
 ## Try saying
 
 - **“Wilma, what did I miss?”** Hear recent events from the current game log.
