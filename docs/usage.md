@@ -17,15 +17,15 @@ Bring Star Citizen to the foreground and ask **“Wilma, data check.”** Each s
 
 ## Live instruments
 
-[Wingman 3.3.2](https://www.wingman-ai.com/changelog#3.3.2) offers Star Citizen telemetry on the unstable channel. Wingman 3.2.16 lacks this feed. Game-log reports and visual checks work independently.
+[Wingman 3.3.4](https://www.wingman-ai.com/changelog#3.3.4) includes live Star Citizen telemetry in the production release. On older builds without this feed, game-log reports and visual checks work independently.
 
 1. In Wingman, open **Settings → Star Citizen → Telemetry** and review the data-sharing prompt. If you agree, enable it. Leave **Game actions** off for read-only use.
-2. Already using another companion? Keep your existing game passphrase. Enter it only in Wingman’s **Game passphrase** field. For a new setup, follow [ShipBit’s connection guide](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-telemetry.md#setup).
+2. Already using a telemetry companion? Wingman reads the existing pairing from the game. Use **Advanced → Game passphrase** only if detection fails. For a new connection, [Set up](https://github.com/ShipBit/wingman-ai/blob/3.3.4/docs/star-citizen-telemetry.md#setup) enables telemetry in all installed game versions.
 3. Restart Star Citizen after changing the game settings. Spawn, take the pilot seat and ask **“Wilma, data check.”** Menus and empty seats can leave gauges blank.
 
 Live 5.0 flight checks are still pending. Keep the game’s alarms on.
 
-**Wingman’s cockpit simulator.** Wilma pauses live instrument reports and ignores the practice log when she detects the [simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md#try-it-without-the-game). Stop the simulator and allow eight seconds after Wilma’s next check for live readings to resume. Screen reading works separately.
+**Practice and live readings.** Wingman 3.3.4 stops a running [simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.4/docs/star-citizen-cockpit.md#try-it-without-the-game) when a new game starts sending data. Starting it during a flight replaces the live feed until you stop it or restart the game. Wilma pauses instrument reports and ignores practice log events when she detects the simulator. After stopping it, allow eight seconds from Wilma’s next check for live readings to resume. Screen reading works separately.
 
 Wilma reports settings without changing them. Ask specifically about **suit oxygen** or **ship oxygen** to identify the gauge you mean. A local air reading alone can’t tell you whether it’s safe to remove a helmet.
 
