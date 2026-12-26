@@ -213,7 +213,12 @@ class ReleaseTest(unittest.TestCase):
     def test_reader_keeps_its_own_release_contract(self):
         with tempfile.TemporaryDirectory() as staging:
             result = build.build_reader(Path(staging) / "reader")
+            self.assertEqual(Path(result["archive"]).name, f"wilma-terminal-ocr-{build.READER_VERSION}.zip")
             with zipfile.ZipFile(result["archive"]) as archive:
+                requirements = archive.read("wilma-terminal-ocr/requirements.txt")
+                original_requirements = (build.ROOT / "terminal_reader/requirements.txt").read_bytes()
+                self.assertEqual(requirements, original_requirements.replace(b"\r\n", b"\n"))
+                self.assertIn(b"starlette==1.11.2", requirements.splitlines())
                 for name in ("policy.py", "prompt.py"):
                     relative = "integrations/wingman_wilma/" + name
                     original = (build.ROOT / "terminal_reader" / relative).read_bytes()

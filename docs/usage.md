@@ -49,7 +49,7 @@ Open **Wailing Wilma → Vision reader**. You can keep your usual conversation m
 | Local Waterfall bridge | Enter the bridge’s local loopback address, model `waterfall` and the existing bridge secret name. [Configure Waterfall](https://github.com/Fowlplaychiken/SC-Wingman-API-Waterfall) |
 | Optional CPU reader | Follow the [terminal reader setup](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/terminal_reader/README.md). Choose **OpenAI-compatible server**, enter `wilma-terminal-ocr` and enable **High-detail visual readings**. |
 
-The [optional reader ZIP](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/terminal-ocr-v0.1.82/wilma-terminal-ocr-0.1.82.zip) supports named component failures, reactor countdowns and an optional English incapacitation warning. Use a general vision model for other cockpit, vehicle and suit readings.
+The [optional reader ZIP](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/download/terminal-ocr-v0.1.83/wilma-terminal-ocr-0.1.83.zip) supports named component failures, reactor countdowns and an optional English incapacitation warning. Use a general vision model for other cockpit, vehicle and suit readings.
 
 ### Privacy and costs
 

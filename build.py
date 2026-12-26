@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "wailing_wilma"
-READER_VERSION = "0.1.82"
+READER_VERSION = "0.1.83"
 DEPENDENCIES = "dependencies/wailing_wilma_skill"
 SKILL_FILES = ("__init__.py", "main.py", "default_config.yaml", "logo.png")
 DEPENDENCY_FILES = (
