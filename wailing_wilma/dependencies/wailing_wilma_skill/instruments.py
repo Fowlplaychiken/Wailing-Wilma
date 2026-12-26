@@ -164,6 +164,8 @@ FLIGHT_TOPICS = {
     "ground clearance": "clearance",
     "agl": "clearance",
     "heading": "heading",
+    "my heading": "heading",
+    "our heading": "heading",
     "compass heading": "heading",
     "vertical speed": "vertical",
     "descent rate": "vertical",
@@ -174,6 +176,9 @@ FLIGHT_TOPICS = {
     "landing report": "landing",
     "approach": "landing",
     "flight instruments": "flight",
+    "instruments": "flight",
+    "my instruments": "flight",
+    "our instruments": "flight",
     "flight report": "flight",
 }
 
