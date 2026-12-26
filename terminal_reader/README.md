@@ -4,6 +4,8 @@ Read engineering console warnings with Tesseract on the Wingman PC or a second c
 
 ## Start the reader
 
+Reader 0.1.83 updates Starlette to [1.11.2](https://github.com/Kludex/starlette/releases/tag/1.11.2).
+
 1. Extract the terminal reader ZIP on the computer doing the OCR. Open a terminal in the extracted folder.
 2. Use Python 3.11 and install the libraries listed in `requirements.txt`, preferably in a virtual environment.
 3. Select your trusted Tesseract 5.5.3 or 5.5.4 installation. Use its executable SHA-256 from your verified install or build record. Place the pinned English recognition file in a directory you own. [English tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata)
