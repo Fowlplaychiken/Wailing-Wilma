@@ -83,6 +83,13 @@ class ReleaseTest(unittest.TestCase):
                         self.assertTrue(set(entry["source_ids"]).issubset(pack.sources))
 
                 instruments = importlib.import_module(namespace + ".instruments")
+                for phrase, topic in (
+                    ("my heading", "heading"), ("our heading", "heading"),
+                    ("instruments", "flight"), ("my instruments", "flight"),
+                    ("our instruments", "flight"),
+                ):
+                    self.assertEqual(instruments.FLIGHT_TOPICS[phrase], topic)
+                self.assertNotIn("my heading to a station", instruments.FLIGHT_TOPICS)
                 self._check_cockpit_origin(skill, instruments)
                 window = SimpleNamespace(image_path=r"D:\Games\PTU\Bin64\StarCitizen.exe")
                 self.assertEqual(instruments.game_branch(window), "PTU")

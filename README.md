@@ -18,6 +18,7 @@ For live gauges, [connect Wingman to Star Citizen](docs/usage.md#live-instrument
 
 - **“Wilma, what did I miss?”** Hear recent events from the current game log.
 - **“Wilma, sitrep.”** Get a short report from available readings.
+- **“What’s my heading?”** Check the compass. Say **“Read my instruments”** for a flight report.
 - **“Landing check.”** Ask for approach information when live flight instruments are available.
 
 **Screen monitoring is off by default.** [Choose a vision reader](docs/usage.md#choose-a-vision-reader) before saying **“Start Wailing Wilma.”** Wilma sends images of your foreground game window to that reader. Hosted readers may charge per image. Say **“Stop Wailing Wilma”** to stop monitoring.
