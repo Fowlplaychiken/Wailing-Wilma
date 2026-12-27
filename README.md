@@ -8,6 +8,8 @@ Ask the [Wingman AI](https://www.wingman-ai.com/) voice assistant for a Star Cit
 
 ## First flight
 
+**Using VerseMFD?** The [Windows panel setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module#connect-the-panels) includes Wailing Wilma. If you used that ZIP, skip the separate download and start at step 3.
+
 1. Under **Assets**, choose the skill ZIP whose name starts with `wailing_wilma-`.
 2. Quit Wingman. Extract the `wailing_wilma` folder into `%APPDATA%\ShipBit\WingmanAI\custom_skills`.
 3. Reopen Wingman, enable **Wailing Wilma** for your assistant and bring Star Citizen to the foreground. Say **“Wilma, data check.”**
@@ -29,4 +31,6 @@ Warnings can be late or missed. Keep watching your instruments.
 
 ## Optional tablet display
 
-Enable [Wingman Navigation](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module) for the same assistant and turn on **Tablet controls**. Open the **Wingman** tab in [VerseMFD](https://mfd.verseguide.com/) to see the most urgent confirmed warning. For the same alert on your main screen, enable **Show warnings on Wingman HUD** in Wilma.
+Enable **Wingman Navigation & Tablet Controls** on the same assistant as **Wailing Wilma**. Turn on **Tablet controls** and save. In **VerseMFD → Add-ons → Modules**, allow **Wingman Controls**. Ask Wingman **“Check tablet controls.”**
+
+Open the **Wingman** tab in [VerseMFD](https://mfd.verseguide.com/) to see the most urgent confirmed warning. For the same alert on your main screen, enable **Show warnings on Wingman HUD** in Wilma.
